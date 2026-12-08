@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Serve the uploaded React application through root `index.html` and `src/main.tsx`; standalone historical designs must not replace the application entry, so the preview matches the current upload.
