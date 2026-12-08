@@ -4,3 +4,9 @@
 - [x] Verify a real search and FAQ content readback; run 25 route regression tests.
 - [ ] Verify signed-in member and admin actions — blocked by unavailable account access; permissions were preserved.
 - [ ] Display original server-hosted photos — the service returns bare filenames without a working media address; existing records were not changed.
+
+# Uploaded database admin correction
+- [x] Replace demo admin pages with shared, schema-driven live record management and server-validated sign-in.
+- [x] Prepare downloadable Node API updates for `matri_demo`, including database-backed roles and guarded table editing.
+- [x] Run admin regression tests and inspect desktop/mobile views — 32 frontend tests and 19 Node tests passed; CRUD wiring verified with an isolated API fixture, not the live database.
+- [ ] Verify deployed admin CRUD against the real database — requires deployment of the Node update and authorized account access.

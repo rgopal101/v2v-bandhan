@@ -1,4 +1,4 @@
-import { Routes, Route, Link, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Link, Navigate } from "react-router-dom";
 import Home from "@/pages/index";
 import Compare from "@/pages/compare";
 import Contact from "@/pages/contact";
@@ -19,12 +19,7 @@ import Login from "./pages/login";
 import ViewMembership from './pages/ViewMembership'
 import MyProfile from "./pages/myProfile";
 import AdminLogin from "./pages/admin.login";
-import type { ReactElement } from "react";
-
-function AdminGate({ children }: { children: ReactElement }) {
-  const location = useLocation();
-  return sessionStorage.getItem("v2v_admin_token") ? children : <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
-}
+import AdminGate from "@/components/admin-gate";
 
 function NotFound() {
   return (

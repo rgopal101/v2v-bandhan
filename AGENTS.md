@@ -12,3 +12,5 @@
 - Serve the uploaded React application through root `index.html` and `src/main.tsx`; standalone historical designs must not replace the application entry, so the preview matches the current upload.
 - Forward development `/api` requests to the existing hosted API, not a nonexistent sandbox server; all public, member, and admin pages use the same service without changing its data or permissions.
 - Keep legacy public URLs as redirects to current pages; uploaded links must not silently open blank content pages.
+- Admin record pages share the schema-driven editor and require `/auth/me` validation; browser token presence is not authorization.
+- Deliver changes to the existing external Node/MySQL service as a source archive, not a sandbox server; derive roles from the separate permission and role-tag tables on each request.
