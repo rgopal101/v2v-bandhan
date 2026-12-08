@@ -157,7 +157,7 @@ useEffect(() => {
   getCities();
 }, [f.state]);
   useEffect(() => {
-  if (ageOptions) {
+  if (ageOptions && !Array.isArray(ageOptions) && Number.isFinite(Number(ageOptions.min_age)) && Number.isFinite(Number(ageOptions.max_age))) {
     setF((prev) => ({
       ...prev,
       minAge: Number(ageOptions.min_age),
