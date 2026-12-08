@@ -59,6 +59,9 @@ export default function App() {
       <Route path="/membership/:name" element={<ViewMembership />} />
       <Route path="/profiles/:id" element={<ProfileDetail />} />
       <Route path="/search" element={<Search />} />
+      <Route path="/browse" element={<Navigate to="/search" replace />} />
+      <Route path="/terms" element={<Navigate to="/terms-condition" replace />} />
+      <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
       <Route path="/success-stories" element={<SuccessStories />} />
       <Route path="/myprofile" element={<MyProfile />} />
       <Route path="/:slug" element={<PageDetail />} />

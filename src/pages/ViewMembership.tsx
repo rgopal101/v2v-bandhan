@@ -20,13 +20,15 @@ const [loading, setLoading] = useState(true);
 
   useEffect(() => {
   const getPackage = async () => {
+    setLoading(true);
+    setPackageDetail([]);
     try {
       const res = await fetch(`${memebership}?plan_type_name=${name}`);
       const data = await res.json();
 
       console.log(data);
 
-      setPackageDetail(data.plans); // or data.data depending on API response
+      setPackageDetail(res.ok && Array.isArray(data.plans) ? data.plans : []);
     } catch (err) {
       console.error(err);
     } finally {
@@ -47,12 +49,12 @@ if (loading) {
     </SiteLayout>
   );
 }
-  if (!packageDetail) {
+  if (packageDetail.length === 0) {
     return (
       <SiteLayout>
         <div className="container-page py-32 text-center">
-          <h1 className="font-display text-4xl font-bold">Profile not found</h1>
-          <Link to="/browse" className="mt-4 inline-block text-primary hover:underline">← Back to browse</Link>
+          <h1 className="font-display text-4xl font-bold">Membership not available</h1>
+          <Link to="/membership" className="mt-4 inline-block text-primary hover:underline">← Back to memberships</Link>
         </div>
       </SiteLayout>
     );
@@ -73,9 +75,9 @@ if (loading) {
 >
         <div className="max-w-7xl mx-auto px-6 py-16">
 
-            <a href="/" className="text-white/80 hover:text-white">
+            <Link to="/membership" className="text-white/80 hover:text-white">
                 ← Back to Packages
-            </a>
+            </Link>
 
 
             <div className="grid lg:grid-cols-2 gap-12 mt-10 items-center">

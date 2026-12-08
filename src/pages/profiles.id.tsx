@@ -20,12 +20,15 @@ const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
   useEffect(() => {
   const getProfile = async () => {
+    setLoading(true);
+    setProfile(null);
     try {
       const res = await fetch(`${profile_detail}?id=${id}`);
       const data = await res.json();
 
       console.log(data);
 
+      if (!res.ok || !data?.profile) return;
       setProfile(data);
     } catch (err) {
       console.error(err);
@@ -52,7 +55,7 @@ if (loading) {
       <SiteLayout>
         <div className="container-page py-32 text-center">
           <h1 className="font-display text-4xl font-bold">Profile not found</h1>
-          <Link to="/browse" className="mt-4 inline-block text-primary hover:underline">← Back to browse</Link>
+          <Link to="/search" className="mt-4 inline-block text-primary hover:underline">← Back to search</Link>
         </div>
       </SiteLayout>
     );

@@ -1,6 +1,7 @@
 import { NavLink, Link, Outlet, useNavigate } from "react-router-dom";
 import { LayoutDashboard, Users, Crown, Heart, MessageSquare, ChevronLeft, LogOut, Database } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 const items = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -42,7 +43,19 @@ function AdminLayout() {
           </nav>
         </aside>
         <div className="min-w-0 p-6 md:p-10">
-          <div className="mb-6 flex justify-end"><button onClick={logout} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-accent"><LogOut className="h-4 w-4"/> Logout</button></div>
+          <div className="mb-6 flex items-center justify-between gap-4">
+            <Link to="/" className="text-sm font-semibold text-primary lg:invisible">V2V Bandhan</Link>
+            <Button onClick={logout} variant="outline"><LogOut className="h-4 w-4"/> Logout</Button>
+          </div>
+          <nav aria-label="Admin navigation" className="mb-6 flex flex-wrap gap-2 lg:hidden">
+            {items.map((item) => (
+              <Button key={item.to} variant="outline" size="sm" asChild>
+                <NavLink to={item.to} end={item.end} className={({ isActive }) => cn(isActive && "bg-primary text-primary-foreground")}>
+                  <item.icon className="h-4 w-4" />{item.label}
+                </NavLink>
+              </Button>
+            ))}
+          </nav>
           <Outlet />
         </div>
       </div>

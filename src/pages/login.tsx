@@ -25,8 +25,6 @@ const Login = () => {
     ...formData,
   };
 
-  console.log("LOGIN PAYLOAD:", payload);
-
   try {
     const response = await fetch(login, {
       method: "POST",
@@ -37,8 +35,6 @@ const Login = () => {
     });
 
     const result = await response.json();
-
-    console.log("LOGIN RESPONSE:", result);
 
     if (result.status === true) {
       sessionStorage.setItem("user_id", result.data.user_id);

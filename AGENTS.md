@@ -10,3 +10,5 @@
 <!-- LOVABLE:END -->
 
 - Serve the uploaded React application through root `index.html` and `src/main.tsx`; standalone historical designs must not replace the application entry, so the preview matches the current upload.
+- Forward development `/api` requests to the existing hosted API, not a nonexistent sandbox server; all public, member, and admin pages use the same service without changing its data or permissions.
+- Keep legacy public URLs as redirects to current pages; uploaded links must not silently open blank content pages.

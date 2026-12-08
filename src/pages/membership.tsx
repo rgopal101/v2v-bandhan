@@ -7,6 +7,7 @@ import { useState,useEffect } from "react";
 import { MembershipSkeleton } from "@/components/site/MembershipSkeleton";
 import { memebership } from "@/api/Index";
 import { Link } from "react-router-dom";
+import { EmptyState } from "@/components/site/ProfileCard";
 
 
 function Membership() {
@@ -39,7 +40,7 @@ useEffect(() => {
         <MembershipSkeleton />
   ) : (
     <>
-    <Swiper
+    {plans.length === 0 ? <EmptyState title="No membership plans available" message="Please check back later for membership plans." /> : <Swiper
       modules={[Autoplay, Navigation, Pagination]}
       spaceBetween={24}
       autoplay={{
@@ -123,7 +124,7 @@ useEffect(() => {
                                </SwiperSlide>
                              ))}
         
-         </Swiper>
+         </Swiper>}
 
         <div className="mt-16 rounded-3xl gradient-hero p-10 md:p-14 text-white text-center">
           <Sparkles className="h-7 w-7 mx-auto text-gold" />

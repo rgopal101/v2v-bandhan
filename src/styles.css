@@ -169,6 +169,18 @@
         background-color: var(--color-background);
 
   }
+
+.pageDetail {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pageDetail :where(div, p, span, img, iframe, table) {
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+.pageDetail img {
+  height: auto;
+}
 @utility gradient-hero {
   background: var(--gradient-hero);
 }

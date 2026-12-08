@@ -52,9 +52,9 @@ console.log(genderOptions)
     const res = await fetch(`${browse_profile}?${params.toString()}&page=${page}&limit=12`);
     const data = await res.json();
     setProfileData(data.profiles || []);
-      setPage(data.pagination.current_page);
-    setLastPage(data.pagination.total_pages);
-    setTotal(data.pagination.total_records);
+      setPage(data.pagination?.current_page || 1);
+    setLastPage(data.pagination?.total_pages || 1);
+    setTotal(data.pagination?.total_records || 0);
   } catch (err) {
     console.error(err);
   }
@@ -90,14 +90,14 @@ useEffect(() => {
       const filterData = await filterRes.json();
       const countryData = await countryRes.json();
 
-      setGenderOptions(filterData.data.gender || []);
-      setReligionOptions(filterData.data.religion || []);
-      setMaritalOptions(filterData.data.marital_status || []);
-      setCommunitiesOptions(filterData.data.caste || []);
-      setOccuptionOptions(filterData.data.profession || []);
-      setAgeOptions(filterData.data.age_range || []);
+      setGenderOptions(filterData.data?.gender || []);
+      setReligionOptions(filterData.data?.religion || []);
+      setMaritalOptions(filterData.data?.marital_status || []);
+      setCommunitiesOptions(filterData.data?.caste || []);
+      setOccuptionOptions(filterData.data?.profession || []);
+      setAgeOptions(filterData.data?.age_range || null);
       setCountryOptions(countryData.data || []);
-      setEduOptions(filterData.data.education || []);
+      setEduOptions(filterData.data?.education || []);
  
     } catch (err) {
       console.error("API Error:", err);

@@ -14,7 +14,8 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import Swal from "sweetalert2";
 import { SiteLayout, PageHeader } from "@/components/site/SiteLayout";
 import { myProfile_Api,filter_Api,get_tags, country as country_Api,updateProfile_Api } from "@/api/Index";
@@ -76,12 +77,13 @@ const userId = sessionStorage.getItem("user_id");
             </div>
 
             <h1 className="mt-5 font-display text-2xl font-bold">
-              Profile not found
+              {userId ? "Profile not available" : "Sign in to view your profile"}
             </h1>
 
             <p className="mt-2 text-sm text-muted-foreground">
-              We couldn't find your profile information.
+              {userId ? "We couldn't load your profile information. Please try again later." : "Please sign in to view and manage your profile."}
             </p>
+            {!userId && <Button className="mt-5" asChild><Link to="/login">Sign in</Link></Button>}
           </div>
         </div>
       </SiteLayout>

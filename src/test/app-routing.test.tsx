@@ -1,17 +1,35 @@
-import { QueryClient } from "@tanstack/react-query";
-import { createRouter, rootRouteId } from "@tanstack/react-router";
+import { createRoutesFromElements, matchRoutes } from "react-router-dom";
 import { describe, expect, it } from "vitest";
+import App from "@/App";
+import { isValidElement } from "react";
 
-import { routeTree } from "@/routeTree.gen";
+const routes = createRoutesFromElements(App().props.children);
 
-// Match routes without running loaders or rendering: loaders may need a server or
-// network the test run lacks, and jsdom never loads the stylesheets React waits on.
 describe("App routing", () => {
-  it("matches a page for / instead of falling back to not found", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+  it.each([
+    ["/", "/"], ["/search", "/search"], ["/contact", "/contact"],
+    ["/compare", "/compare"], ["/favorites", "/favorites"],
+    ["/membership", "/membership"], ["/membership/Gold", "/membership/:name"],
+    ["/profiles/1", "/profiles/:id"], ["/success-stories", "/success-stories"],
+    ["/myprofile", "/myprofile"], ["/login", "/login"],
+    ["/about-us", "/:slug"], ["/faq-page", "/:slug"],
+    ["/privacy-policy", "/:slug"], ["/terms-condition", "/:slug"],
+    ["/admin/login", "/admin/login"], ["/admin/profiles", "profiles"],
+    ["/admin/memberships", "memberships"], ["/admin/stories", "stories"],
+    ["/admin/inquiries", "inquiries"], ["/admin/data", "data"],
+  ])("resolves %s to its uploaded page", (path, expected) => {
+    expect(matchRoutes(routes, path)?.at(-1)?.route.path).toBe(expected);
+  });
 
-    const matches = router.matchRoutes("/");
+  it.each([["/browse", "/search"], ["/terms", "/terms-condition"], ["/privacy", "/privacy-policy"]])(
+    "redirects the legacy URL %s to %s", (path, target) => {
+      const route = matchRoutes(routes, path)?.at(-1)?.route;
+      const element = route?.element;
+      expect(isValidElement<{ to: string }>(element) ? element.props.to : undefined).toBe(target);
+    },
+  );
 
-    expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+  it("resolves the admin landing page to the dashboard", () => {
+    expect(matchRoutes(routes, "/admin")?.at(-1)?.route.index).toBe(true);
   });
 });
