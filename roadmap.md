@@ -10,3 +10,9 @@
 - [x] Prepare downloadable Node API updates for `matri_demo`, including database-backed roles and guarded table editing.
 - [x] Run admin regression tests and inspect desktop/mobile views — 32 frontend tests and 19 Node tests passed; CRUD wiring verified with an isolated API fixture, not the live database.
 - [ ] Verify deployed admin CRUD against the real database — requires deployment of the Node update and authorized account access.
+
+# Cleaned Plesk deployment
+- [x] Prepare refreshed same-origin website bundle with the corrected Node API and panel instructions.
+- [x] Check live home and admin login rendering; API subdomain health reports a working database connection.
+- [ ] Activate the refreshed package in Plesk — requires the owner's panel access; main-domain `/api/health` currently returns HTML.
+- [ ] Confirm the intended database and signed-in admin records after deployment — requires private account access and the owner's database selection.
