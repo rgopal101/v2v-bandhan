@@ -1,0 +1,2 @@
+// Preview /api is forwarded to the live service by Vite; production calls it directly.
+export const API_BASE = (import.meta.env.VITE_API_BASE_URL || "https://api.v2vbandhan.com/api").replace(/\/+$/, "");

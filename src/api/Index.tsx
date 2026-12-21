@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "https://api.v2vbandhan.com/api";
+import { API_BASE } from "@/lib/api-base";
 
 // All public/member website requests now target the Node.js REST API.
 export const register = `${API_BASE}/public/register`;

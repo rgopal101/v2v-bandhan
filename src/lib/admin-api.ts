@@ -1,4 +1,4 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "https://api.v2vbandhan.com/api").replace(/\/$/, "");
+import { API_BASE } from "@/lib/api-base";
 export function getAdminToken() { return sessionStorage.getItem("v2v_admin_token"); }
 export function clearAdminSession() { sessionStorage.removeItem("v2v_admin_token"); sessionStorage.removeItem("v2v_admin_user"); }
 export type AdminResult<T> = { data: T; pagination?: { page: number; limit: number; total: number; pages: number }; permissions?: { create: boolean; update: boolean; delete: boolean } };

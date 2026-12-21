@@ -14,4 +14,5 @@
 - Keep legacy public URLs as redirects to current pages; uploaded links must not silently open blank content pages.
 - Admin record pages share the schema-driven editor and require `/auth/me` validation; browser token presence is not authorization.
 - Deliver changes to the existing external Node/MySQL service as a source archive, not a sandbox server; derive roles from the separate permission and role-tag tables on each request.
-- Ship deployments as an upload-ready Plesk bundle (built site in `dist`, Node app source, `.env.example`, panel guide) for the IONOS Plesk host, with the built site calling the API on the same origin under `/api`.
+- Ship deployments as an upload-ready Plesk bundle (built site in `dist`, Node app source, `.env.example`, panel guide) for the IONOS Plesk host, with the built site using the owner's confirmed external API base rather than assuming same-origin `/api` support.
+- Public, member, and admin API clients share `src/lib/api-base.ts` so preview and production use the same configured service.
