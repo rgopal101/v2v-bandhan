@@ -35,3 +35,7 @@ dist-ssr
 backend/.env
 node_modules/
 dist/
+
+# V2V Bandhan API
+/api.v2vbandhan.com/node_modules/
+/api.v2vbandhan.com/.env
