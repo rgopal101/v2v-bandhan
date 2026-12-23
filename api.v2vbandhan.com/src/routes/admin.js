@@ -2,8 +2,17 @@ import { Router } from 'express';
 import { pool, query } from '../db.js';
 import { asyncHandler, fail, ok } from '../utils/http.js';
 import { authenticate, adminOnly } from '../middleware/auth.js';
+import { buildMenu } from '../utils/admin-menu.js';
 const router=Router();
 router.use(authenticate,adminOnly);
+router.get('/menu',asyncHandler(async(req,res)=>{
+  const rows=await query('SELECT id,name,link,idmenu,ord,icon,del FROM tbl_menu WHERE del=0 ORDER BY ord,id');
+  const grants=await query(`SELECT DISTINCT m.idpmenu,m.idmenu,m.uf FROM tbl_menuperm m
+    JOIN tbl_perm p ON p.id_for=m.utype AND p.uf=1
+    JOIN tbl_tags t ON t.id=p.id_for AND t.idtp=1 AND t.del=0
+    WHERE p.id_user=?`,[req.user.id]);
+  ok(res,buildMenu(rows,grants,req.user.role),'Menu loaded');
+}));
 // Tables confirmed in the supplied matri_demo SQL dump (25 tables).
 // Names are allow-listed; identifiers are never accepted directly from the request.
 const TABLES = new Set([

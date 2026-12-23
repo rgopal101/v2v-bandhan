@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { query, pool } from '../db.js';
 import { asyncHandler, fail, ok } from '../utils/http.js';
-import { authenticate } from '../middleware/auth.js';
+import { authenticate, adminOnly, currentAdmin } from '../middleware/auth.js';
 const router = Router();
 const safeUser = u => ({id:u.id,name:u.full_name || `${u.first_name || ''} ${u.last_name || ''}`.trim(),
   email:u.email, mobile:u.mobile, role:u.role || 'admin', emp_code:u.emp_code || null});
@@ -26,15 +26,14 @@ router.post('/login', asyncHandler(async (req,res) => {
   if (!valid && u.pasvalue != null) valid=String(u.pasvalue)===password;
   if (!valid) return fail(res,401,'Invalid username or password');
   await query('UPDATE tbl_user SET last_login=NOW() WHERE id=?',[u.id]);
-  const permissions=await query("SELECT id_for FROM tbl_perm WHERE id_user=? AND uf=1 AND id_for IN (114,115)",[u.id]);
-  const ids=permissions.map(p=>Number(p.id_for));
-  const role=ids.includes(115)?'master_admin':ids.includes(114)?'admin':'staff';
-  if(role==='staff') return fail(res,403,'Your account does not have administrator access');
+  const admin=await currentAdmin(u.id);
+  const role=admin?.role;
+  if(!['admin','master_admin'].includes(role)) return fail(res,403,'Your account does not have administrator access');
   const payload={id:u.id,role,name:u.full_name || '',email:u.email || ''};
   const token=jwt.sign(payload,process.env.JWT_SECRET,{expiresIn:process.env.JWT_EXPIRES_IN || '12h'});
   ok(res,{token,user:safeUser({...u,role})},'Login successful');
 }));
-router.get('/me',authenticate,asyncHandler(async(req,res)=>{
+router.get('/me',authenticate,adminOnly,asyncHandler(async(req,res)=>{
   const rows=await query('SELECT id,full_name,email,mobile,emp_code FROM tbl_user WHERE id=? AND del_status=0',[req.user.id]);
   if(!rows.length) return fail(res,404,'User not found');
   ok(res,{...rows[0],role:req.user.role});

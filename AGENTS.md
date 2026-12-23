@@ -16,3 +16,5 @@
 - Deliver changes to the existing external Node/MySQL service as a source archive, not a sandbox server; derive roles from the separate permission and role-tag tables on each request.
 - Ship deployments as an upload-ready Plesk bundle (built site in `dist`, Node app source, `.env.example`, panel guide) for the IONOS Plesk host, with the built site using the owner's confirmed external API base rather than assuming same-origin `/api` support.
 - Public, member, and admin API clients share `src/lib/api-base.ts` so preview and production use the same configured service.
+
+- Treat `api.v2vbandhan.com/` as the current external Node API source for updates; leave `backend/` historical unless explicitly requested, so deployment changes target the owner-selected application.

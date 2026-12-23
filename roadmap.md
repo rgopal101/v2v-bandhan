@@ -22,3 +22,9 @@
 - [x] Prepare updated Node source using existing menu/role permission tables without changing live records.
 - [x] Test menu permissions, routing, failure recovery, and desktop/mobile navigation — 36 frontend tests, 24 Node tests, and isolated browser checks passed.
 - [ ] Deploy and verify with the owner's live admin account — requires Plesk access and authorized account access.
+
+# Current uploaded API menu update
+- [x] Add the database-driven menu endpoint to `api.v2vbandhan.com`, without replacing other API routes.
+- [x] Validate admin roles against active position tags on login and each admin request.
+- [x] Test the current API endpoint and package its source for Plesk — 12 Node and 36 frontend tests passed.
+- [ ] Verify the deployed menu with a live admin account — requires owner deployment and private account access.
