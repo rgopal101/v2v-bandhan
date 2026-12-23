@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import type { FormEvent } from "react";
 import { adminResponse } from "@/lib/admin-api";
 import { editableColumns, enumValues, recordPayload, sensitiveFields } from "@/lib/admin-data";
@@ -11,6 +12,8 @@ type Props = { fixedTable?: string; title?: string };
 type Permissions = { create: boolean; update: boolean; delete: boolean };
 const noAccess: Permissions = { create: false, update: false, delete: false };
 export default function AdminData({ fixedTable, title = "Database Manager" }: Props) {
+  const [searchParams] = useSearchParams();
+  const requestedTable = searchParams.get("table") || "";
   const [tables, setTables] = useState<string[]>([]);
   const [table, setTable] = useState(fixedTable || "");
   const [columns, setColumns] = useState<AdminColumn[]>([]);
@@ -36,11 +39,12 @@ export default function AdminData({ fixedTable, title = "Database Manager" }: Pr
     let cancelled = false;
     adminResponse<string[]>("/admin/tables").then(result => {
       if (cancelled) return;
-      setTables(result.data); setTable(current => result.data.includes(current) ? current : result.data.includes("tbl_profiles") ? "tbl_profiles" : result.data[0] || "");
+      setTables(result.data); setTable(current => result.data.includes(requestedTable) ? requestedTable : result.data.includes(current) ? current : result.data.includes("tbl_profiles") ? "tbl_profiles" : result.data[0] || "");
+      setPage(1); setAppliedSearch(""); setSearch("");
       if (!result.data.length) {setLoading(false); setError("No tables are available for this account.");}
     }).catch(e => { if (!cancelled) {setError(e.message); setLoading(false);} });
     return () => { cancelled = true; };
-  }, [fixedTable, revision]);
+  }, [fixedTable, revision, requestedTable]);
   useEffect(() => {
     if (!table) return;
     const version = ++generation.current;

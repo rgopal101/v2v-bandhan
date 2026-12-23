@@ -16,3 +16,9 @@
 - [x] Check live home and admin login rendering; API subdomain health reports a working database connection.
 - [ ] Activate the refreshed package in Plesk — requires the owner's panel access; main-domain `/api/health` currently returns HTML.
 - [ ] Confirm the intended database and signed-in admin records after deployment — requires private account access and the owner's database selection.
+
+# Database-driven admin navigation
+- [x] Load the admin desktop/mobile menu from the authenticated external API, preserving database ordering and groups.
+- [x] Prepare updated Node source using existing menu/role permission tables without changing live records.
+- [x] Test menu permissions, routing, failure recovery, and desktop/mobile navigation — 36 frontend tests, 24 Node tests, and isolated browser checks passed.
+- [ ] Deploy and verify with the owner's live admin account — requires Plesk access and authorized account access.
