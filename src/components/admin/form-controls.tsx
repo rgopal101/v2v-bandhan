@@ -1,6 +1,7 @@
 import type { FormEvent, ReactNode } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FlatpickrInput } from "@/components/ui/flatpickr-input";
 
 const controlClass = "mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring";
 
@@ -20,12 +21,13 @@ type FieldProps = {
 
 export function AdminField({ label, value, onChange, type = "text", required = false, min, max, step, options, placeholder, autoComplete }: FieldProps) {
   const shared = { required, value: String(value ?? ""), placeholder, "aria-label": label };
+  const pickerType = type === "date" || type === "time" || type === "datetime-local" ? type : null;
   return <label className="min-w-0 text-xs font-semibold text-muted-foreground">
     {label}{required ? " *" : ""}
     {options ? <select {...shared} onChange={event => onChange(event.target.value)} className={controlClass}>
       <option value="">— Select —</option>
       {options.map(option => <option key={option} value={option}>{option}</option>)}
-    </select> : type === "textarea" ? <textarea {...shared} rows={4} onChange={event => onChange(event.target.value)} className={controlClass}/> : <input {...shared} type={type} min={min} max={max} step={step} autoComplete={autoComplete} onChange={event => onChange(event.target.value)} className={controlClass}/>}
+    </select> : type === "textarea" ? <textarea {...shared} rows={4} onChange={event => onChange(event.target.value)} className={controlClass}/> : pickerType ? <FlatpickrInput {...shared} pickerType={pickerType} onChange={onChange} autoComplete={autoComplete} className={controlClass}/> : <input {...shared} type={type} min={min} max={max} step={step} autoComplete={autoComplete} onChange={event => onChange(event.target.value)} className={controlClass}/>}
   </label>;
 }
 

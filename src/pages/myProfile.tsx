@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { FlatpickrInput } from "@/components/ui/flatpickr-input";
 import Swal from "sweetalert2";
 import { SiteLayout, PageHeader } from "@/components/site/SiteLayout";
 import { myProfile_Api,filter_Api,get_tags, country as country_Api,updateProfile_Api } from "@/api/Index";
@@ -1108,15 +1109,11 @@ const submit = async (e: React.FormEvent) => {
 
                 <Field label="Date of Birth">
 
-                  <input
-                    type="date"
+                  <FlatpickrInput
+                    pickerType="date"
+                    aria-label="Date of Birth"
                     value={form.dob}
-                    onChange={(e) =>
-                      update(
-                        "dob",
-                        e.target.value
-                      )
-                    }
+                    onChange={(value) => update("dob", value)}
                     className="input"
                   />
 
