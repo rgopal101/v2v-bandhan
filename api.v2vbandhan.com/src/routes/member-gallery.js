@@ -1,0 +1,17 @@
+import { Router } from 'express';
+import multer from 'multer';
+import * as controller from '../controllers/member-gallery.js';
+import { imageLimits, imageError } from '../utils/member-images.js';
+import { asyncHandler } from '../utils/http.js';
+const router=Router({mergeParams:true});
+const uploader=multer({storage:multer.memoryStorage(),limits:{fileSize:imageLimits.maxBytes,files:imageLimits.maxImages,fields:1},fileFilter:(req,file,done)=>done(['image/jpeg','image/png','image/webp'].includes(file.mimetype)?null:imageError('Only JPG, PNG and WEBP images are allowed'),true)});
+const parse=handler=>(req,res,next)=>handler(req,res,e=>next(e?imageError(e.message):undefined));
+router.use(controller.requireMember);
+router.get('/',asyncHandler(controller.list));
+router.get('/content/:filename',asyncHandler(controller.content));
+router.post('/',parse(uploader.array('images',imageLimits.maxImages)),asyncHandler(controller.upload));
+router.put('/order',asyncHandler(controller.reorder));
+router.put('/:imageId',parse(uploader.single('image')),asyncHandler(controller.edit));
+router.patch('/:imageId/featured',asyncHandler(controller.feature));
+router.delete('/:imageId',asyncHandler(controller.remove));
+export default router;

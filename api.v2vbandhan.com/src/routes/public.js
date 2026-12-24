@@ -3,8 +3,11 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { query, pool } from '../db.js';
 import { asyncHandler, fail, ok } from '../utils/http.js';
+import { publicContent } from '../controllers/member-gallery.js';
+import { list as galleryList } from '../models/member-gallery.js';
 
 const router = Router();
+router.get('/member-images/:id/:filename',asyncHandler(publicContent));
 const n = (v, d=0) => Number.isFinite(Number(v)) ? Number(v) : d;
 const str = v => String(v ?? '').trim();
 const pageArgs = req => {
@@ -45,7 +48,7 @@ function profileCard(row) {
  return {
   id:row.id, name:row.name, age:row.age, dob:row.date_of_birth,
   gender:row.gender_name || row.gender, height:row.height, weight:row.weight,
-  profile_photo:row.profile_photo, photo_privacy:row.photo_privacy,
+  profile_photo:row.photo_privacy==='private'?null:row.profile_photo, photo_privacy:row.photo_privacy,
   occupation:row.occupation_name || row.occupation, education:row.education_name || row.highest_education,
   state:row.state, country:row.country, city:row.city || row.city_living_in,
   religion:row.religion_name || row.religion, caste:row.caste_name || row.caste,
@@ -169,6 +172,10 @@ router.get('/profiles/detail',asyncHandler(async(req,res)=>{
   partner_preferences:{...pref,age_range:pref.age_from&&pref.age_to?`${pref.age_from}-${pref.age_to}`:'',country:pref.country_living_in_p},
   verified:false,premium:false
  };
+ if(p.photo_privacy==='public') {
+  const images=await galleryList(id);
+  detail.profile.gallery_photos=images.map(image=>image.image_path);
+ }
  res.json(detail);
 }));
 
@@ -179,6 +186,8 @@ router.get('/members/profile',asyncHandler(async(req,res)=>{
  r.community_id,r.mother_tongue_id,r.country_id,r.mobile,r.email,r.profile_id,r.status,
  c.phonecode AS country_code FROM tbl_register r LEFT JOIN tbl_country c ON c.id=r.country_id WHERE r.id=? LIMIT 1`,[id]);
  if(!rows.length) return fail(res,404,'Member not found');
+ const photos=await query("SELECT id,profile_photo FROM tbl_profiles WHERE id_user=? AND del=0 AND status='Active' AND photo_privacy='public' ORDER BY id DESC LIMIT 1",[id]);
+ if(photos.length) rows[0].profile_photo=photos[0].profile_photo;
  ok(res,rows[0]);
 }));
 router.post('/members/profile',asyncHandler(async(req,res)=>{

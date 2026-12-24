@@ -17,6 +17,7 @@ import {
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { FlatpickrInput } from "@/components/ui/flatpickr-input";
+import { photoUrl } from '@/lib/member-gallery';
 import Swal from "sweetalert2";
 import { SiteLayout, PageHeader } from "@/components/site/SiteLayout";
 import { myProfile_Api,filter_Api,get_tags, country as country_Api,updateProfile_Api } from "@/api/Index";
@@ -140,7 +141,8 @@ const userId = sessionStorage.getItem("user_id");
 
                   <div className="grid h-32 w-32 place-items-center rounded-full border-[6px] border-card bg-accent shadow-xl md:h-40 md:w-40">
 
-                    <span className="font-display text-4xl font-bold uppercase text-primary md:text-5xl">
+                    {photoUrl(p.profile_photo) ? <img src={photoUrl(p.profile_photo)} alt={fullName} className="h-full w-full rounded-full object-cover" onError={event=>{event.currentTarget.style.display='none';event.currentTarget.nextElementSibling?.classList.remove('hidden');}}/> : null}
+                    <span className={`${photoUrl(p.profile_photo)?'hidden ':''}font-display text-4xl font-bold uppercase text-primary md:text-5xl`}>
                       {getInitials(fullName)}
                     </span>
 

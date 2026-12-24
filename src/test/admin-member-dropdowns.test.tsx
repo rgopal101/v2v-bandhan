@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
 import AdminMembersPage from "@/pages/admin/members";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -17,7 +18,7 @@ function setup() {
     return new Response(JSON.stringify({ success: true, data }));
   }));
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(<QueryClientProvider client={client}><AdminMembersPage mode="add"/></QueryClientProvider>);
+  render(<QueryClientProvider client={client}><MemoryRouter><AdminMembersPage mode="add"/></MemoryRouter></QueryClientProvider>);
   return client;
 }
 
@@ -32,6 +33,7 @@ async function choose(label: string, name: string) {
 describe("member dropdown choices", () => {
   it("searches named public choices and retains selection", async () => {
     const client = setup();
+    fireEvent.click(screen.getByRole("tab", {name:"Religion & Community"}));
     await waitFor(() => expect(screen.getByRole("combobox", { name: "Marital status" })).not.toBeDisabled());
     await choose("Marital status", "Never married");
     await choose("Mother tongue", "English");
@@ -41,6 +43,7 @@ describe("member dropdown choices", () => {
   });
   it("clears dependent locations when country or state changes", async () => {
     const client = setup();
+    fireEvent.click(screen.getByRole("tab", {name:"Address"}));
     await waitFor(() => expect(screen.getByRole("combobox", { name: "Country" })).not.toBeDisabled());
     expect(screen.getByRole("combobox", { name: "State" })).toBeDisabled();
     await choose("Country", "Country A");

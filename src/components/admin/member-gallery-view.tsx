@@ -1,0 +1,9 @@
+import { useQuery } from '@tanstack/react-query';
+import { getGallery } from '@/services/member-gallery';
+// A separate read-only details gallery; editing remains in the member form.
+import { useEffect, useState } from 'react';
+import { adminImageUrl } from '@/services/member-gallery';
+import { photoUrl } from '@/lib/member-gallery';
+import type { GalleryImage } from '@/lib/member-gallery';
+function Photo({image}:{image:GalleryImage}) {const [url,setUrl]=useState('');useEffect(()=>{let alive=true,object='';if(image.storage_kind==='legacy'){setUrl(photoUrl(image.image_path));return;}void adminImageUrl(image).then(value=>{if(value){object=value;if(alive)setUrl(value);else URL.revokeObjectURL(value);}}).catch(()=>{});return()=>{alive=false;if(object)URL.revokeObjectURL(object);};},[image.id,image.image_path]);return url?<a href={url} target="_blank" rel="noreferrer" aria-label={`Preview ${image.image_name}`}><img src={url} alt={image.image_name} className="h-24 w-24 rounded-lg object-cover"/>{!!image.is_featured&&<span className="block text-xs text-primary">Featured Image</span>}</a>:<span className="text-xs">Photo unavailable</span>;}
+export function MemberGalleryView({memberId}:{memberId:string|number}) {const gallery=useQuery({queryKey:['admin-member-gallery',memberId],queryFn:()=>getGallery(memberId),retry:false});return <section className="mt-5 border border-border bg-card p-4"><h2 className="mb-3 text-sm font-semibold">Photos & Gallery</h2>{gallery.isFetching?<p role="status">Loading gallery…</p>:gallery.isError?<p role="alert">Could not load gallery.</p>:gallery.data?.images.length?<div className="flex flex-wrap gap-3">{gallery.data.images.map(image=><Photo key={image.id} image={image}/>)}</div>:<p className="text-sm text-muted-foreground">No images yet.</p>}</section>;}

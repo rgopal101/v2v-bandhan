@@ -7,7 +7,8 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "test": "node --test test/*.test.js",
-    "setup:members": "node scripts/setup-member-details.js"
+    "setup:members": "node scripts/setup-member-details.js",
+    "setup:gallery": "node scripts/setup-member-gallery.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -17,8 +18,10 @@
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "multer": "^2",
     "mysql2": "^3.12.0",
-    "morgan": "^1.10.0"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "nodemon": "^3.1.9"

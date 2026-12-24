@@ -13,6 +13,7 @@ import { AdminFooter } from "@/components/admin/admin-footer";
 import { AccountProfile } from "@/components/admin/account-profile";
 import { AdminBreadcrumbContext } from "@/components/admin/page-header";
 import logoUrl from "@/assets/v2v-bandhan-logo.png";
+import { adminPageIdentity } from '@/lib/member-gallery';
 
 export default function AdminLayout() {
   const navigate = useNavigate();
@@ -54,7 +55,7 @@ export default function AdminLayout() {
       <AdminHeader onToggle={toggle} expanded={mobile ? drawerOpen : !collapsed} controls={mobile ? "admin-mobile-sidebar" : "admin-sidebar"} onLogout={logout} onProfile={() => setProfileOpen(true)} items={menu.data ?? []}/>
       <main id="admin-content" className="relative min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">
         {fetching > 0 && <div role="status" className="absolute right-4 top-0 flex items-center gap-2 rounded-b-lg border border-t-0 border-border bg-card px-3 py-1 text-xs text-primary md:right-8"><LoaderCircle aria-hidden="true" className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"/>Loading page…</div>}
-        <div key={location.pathname + location.search} className="admin-page-enter"><AdminBreadcrumbContext.Provider value={adminBreadcrumbs(menu.data ?? [], location.pathname, location.search)}><Outlet/></AdminBreadcrumbContext.Provider></div>
+        <div key={adminPageIdentity(location.pathname,location.search)} className="admin-page-enter"><AdminBreadcrumbContext.Provider value={adminBreadcrumbs(menu.data ?? [], location.pathname, location.search)}><Outlet/></AdminBreadcrumbContext.Provider></div>
       </main>
       <AdminFooter/>
     </div>

@@ -31,6 +31,10 @@ export async function list({ variant, userId, search = '', limit = 25, offset = 
     query(`SELECT COUNT(*) total FROM tbl_profiles${where.sql}`, where.params),
     query(`SELECT ${SELECT_COLUMNS} FROM tbl_profiles${where.sql} ORDER BY id DESC LIMIT ${limit} OFFSET ${offset}`, where.params),
   ]);
+  if(rows.length) {
+    const main=await query(`SELECT * FROM tbl_member_gallery WHERE is_featured=1 AND member_id IN (${rows.map(()=>'?').join(',')})`,rows.map(row=>row.id));
+    rows.forEach(row=>{row.main_image=main.find(image=>String(image.member_id)===String(row.id))||null;});
+  }
   return { rows, total: count[0].total };
 }
 

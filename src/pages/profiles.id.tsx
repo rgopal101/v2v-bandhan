@@ -6,6 +6,7 @@ import { Heart, BadgeCheck, Crown, MessageCircle, Phone, MapPin, Briefcase, Grad
 import { cn } from "@/lib/utils";
 import placeholder from '../assets/placeholder.jpg'
 import { profile_detail } from "@/api/Index";
+import { photoUrl } from '@/lib/member-gallery';
 function ProfileDetail() {
   const { id } = useParams<{ id: string }>();
 
@@ -98,8 +99,9 @@ if (loading) {
   </div>
 ) : (
   <img
-    onClick={() => setSelectedImage(profile.profile.profile_photo)}
-    src={profile.profile.profile_photo}
+    onClick={() => setSelectedImage(photoUrl(profile.profile.profile_photo)||placeholder)}
+    src={photoUrl(profile.profile.profile_photo)||placeholder}
+    onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=placeholder;}}
     alt={profile.profile.name}
     className="h-full w-full object-cover cursor-pointer"
   />
@@ -114,12 +116,13 @@ if (loading) {
   <div className="mt-4 grid grid-cols-4 gap-2">
     {profile?.profile?.gallery_photos?.map((g: string, i: number) => (
       <div
-        onClick={() => setSelectedImage(g)}
+        onClick={() => setSelectedImage(photoUrl(g)||placeholder)}
         key={i}
         className="aspect-square overflow-hidden cursor-pointer rounded-xl bg-muted border border-border"
       >
         <img
-          src={g}
+          src={photoUrl(g)||placeholder}
+          onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=placeholder;}}
           alt=""
           className="h-full w-full object-cover hover:scale-105 transition"
         />
@@ -217,6 +220,7 @@ if (loading) {
   >
 
     <button
+      aria-label="Close photo preview"
       className="absolute top-5 right-5 text-white text-3xl"
       onClick={() => setSelectedImage(null)}
     >
@@ -225,7 +229,7 @@ if (loading) {
 
     <img
       src={selectedImage}
-      alt=""
+      alt="Photo preview"
       className="max-h-[90vh] max-w-[95vw] object-contain rounded-xl"
       onClick={(e) => e.stopPropagation()}
     />

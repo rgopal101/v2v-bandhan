@@ -6,7 +6,7 @@ export class AdminApiError extends Error { constructor(message: string, public s
 export async function adminResponse<T = unknown>(path: string, options: RequestInit = {}): Promise<AdminResult<T>> {
   const token = getAdminToken();
   const headers = new Headers(options.headers);
-  headers.set("Content-Type", "application/json");
+  if (!(options.body instanceof FormData)) headers.set("Content-Type", "application/json");
   if (token) headers.set("Authorization", `Bearer ${token}`);
   const response = await fetch(`${API_BASE}${path}`, {...options, headers});
   const result = await response.json().catch(() => null);

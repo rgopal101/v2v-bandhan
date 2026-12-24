@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { MemoryRouter } from "react-router-dom";
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -14,7 +15,7 @@ describe("admin default page size", () => {
       vi.stubGlobal("fetch", fetchMock);
       const { default: Page } = await load();
       const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-      render(<QueryClientProvider client={client}><Page /></QueryClientProvider>);
+      render(<QueryClientProvider client={client}><MemoryRouter><Page /></MemoryRouter></QueryClientProvider>);
       await waitFor(() => expect(fetchMock).toHaveBeenCalled());
       const url = new URL(String(fetchMock.mock.calls[0][0]), "https://test.local");
       expect(url.searchParams.get("limit")).toBe("10");

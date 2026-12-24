@@ -23,3 +23,4 @@
 - All protected admin pages share the admin shell and scoped admin design tokens; preserve the public theme and keep menu data and account identity sourced from their existing authenticated API responses.
 
 - Member extension tables have dedicated read routes/controllers/models; all related writes use the member create/update transaction to prevent partial profiles, while existing profile columns and unrelated modules remain unchanged.
+- Member gallery files live outside the public web root in the existing external API; serve private images only through authenticated admin handlers and synchronize the main profile path in member-locked transactions to preserve privacy and a single main image.

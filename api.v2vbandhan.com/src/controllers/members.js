@@ -42,6 +42,8 @@ export async function view(req, res) {
 export async function create(req, res) {
   const currentVariant = variant(req);
   const data = { ...(req.body || {}) };
+  delete data.profile_photo;
+  delete data.gallery_photos;
   
   const error = validationError(data, true);
   if (error) return fail(res, 400, error);
@@ -61,6 +63,9 @@ export async function update(req, res) {
   const existing = await model.getById(req.params.id, currentVariant, req.user.id);
   if (!existing) return fail(res, 404, 'Member not found');
   const data = { ...(req.body || {}), ...{} };
+  // Photos are managed exclusively through the gallery APIs; ordinary edits preserve them.
+  delete data.profile_photo;
+  delete data.gallery_photos;
   const error = validationError(data, false);
   if (error) return fail(res, 400, error);
   const prepared = await prepareDetails(data,existing);

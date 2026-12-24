@@ -70,4 +70,11 @@
 - [x] Implement tag-backed member options, related storage, transactions, and server validation in the current external API source.
 - [x] Extend the existing member form with conditional community, horoscope, addresses, multiple education and occupation sections.
 - [x] Test rules, API transactions, and desktop/mobile create/edit flows — 80 website and 41 API tests passed; browser checks used isolated fixtures, not live writes.
-- [ ] Deploy member tables/tag setup and API/site changes in Plesk — requires owner deployment and live authenticated verification.
+- [x] Deploy member API and run member tables/tag setup in Plesk — owner confirmed successful setup and API restart.
+- [ ] Upload the member website changes and verify live Add/Edit saving — requires owner deployment and authorized account access.
+
+# Member Photos & Gallery
+- [x] Add dedicated gallery storage, authenticated APIs, decoded-image validation, and non-destructive setup in the external API folder.
+- [x] Add member form tabs, upload previews/progress, image editing, main selection, ordering, and gallery views.
+- [x] Test gallery rules, API permissions, and isolated desktop/mobile Add/Edit flows — 85 website tests, 48 API tests, gallery editing/reordering/deletion/retry checks, and public profile lightbox checks passed.
+- [ ] Deploy gallery API/dependencies/setup and website, then verify live uploads — requires owner deployment and authorized access.

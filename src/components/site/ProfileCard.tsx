@@ -3,6 +3,8 @@ import { Heart, MapPin, Briefcase, GraduationCap, BadgeCheck, Crown } from "luci
 import type { Profile } from "@/data/profiles";
 import { useLocalList } from "@/lib/local-store";
 import { cn } from "@/lib/utils";
+import { photoUrl } from "@/lib/member-gallery";
+import placeholder from '@/assets/placeholder.jpg';
 export function ProfileCard({ profile }: { profile: Profile }) {
   const fav = useLocalList("mp_favorites");
   const isFav = fav.has(profile.id);
@@ -44,7 +46,8 @@ export function ProfileCard({ profile }: { profile: Profile }) {
       </div>
     ) : (
       <img
-        src={profile.profile_photo}
+        src={photoUrl(profile.profile_photo) || placeholder}
+        onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=placeholder;}}
         alt={profile.name}
         loading="lazy"
         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
