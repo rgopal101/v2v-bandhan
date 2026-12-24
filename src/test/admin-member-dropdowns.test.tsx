@@ -6,6 +6,9 @@ import AdminMembersPage from "@/pages/admin/members";
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 function setup() {
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+  HTMLElement.prototype.scrollIntoView = vi.fn();
+  Object.defineProperty(HTMLElement.prototype, "innerText", { configurable: true, get() { return this.textContent; } });
   vi.stubGlobal("fetch", vi.fn(async (input: string) => {
     const url = new URL(input);
     const data = url.pathname.endsWith("/filters") ? {
@@ -18,32 +21,36 @@ function setup() {
   return client;
 }
 
+async function choose(label: string, name: string) {
+  fireEvent.click(screen.getByRole("combobox", { name: label }));
+  const search = await screen.findByPlaceholderText("Type to search…");
+  fireEvent.change(search, { target: { value: name } });
+  fireEvent.click(await screen.findByText(name, { exact: true }));
+  await waitFor(() => expect(screen.queryByPlaceholderText("Type to search…")).not.toBeInTheDocument());
+}
+
 describe("member dropdown choices", () => {
-  it("shows named public choices while keeping their stored IDs", async () => {
+  it("searches named public choices and retains selection", async () => {
     const client = setup();
-    await screen.findByRole("option", { name: "Never married" });
-    fireEvent.change(screen.getByRole("combobox", { name: "Marital status" }), { target: { value: "40" } });
-    fireEvent.change(screen.getByRole("combobox", { name: "Mother tongue" }), { target: { value: "60" } });
-    expect(screen.getByRole("combobox", { name: "Marital status" })).toHaveValue("40");
-    expect(screen.getByRole("combobox", { name: "Mother tongue" })).toHaveValue("60");
-    expect(screen.getByRole("option", { name: "Self" })).toHaveValue("50");
+    await waitFor(() => expect(screen.getByRole("combobox", { name: "Marital status" })).not.toBeDisabled());
+    await choose("Marital status", "Never married");
+    await choose("Mother tongue", "English");
+    expect(screen.getByRole("combobox", { name: "Marital status" })).toHaveTextContent("Never married");
+    expect(screen.getByRole("combobox", { name: "Mother tongue" })).toHaveTextContent("English");
     client.clear();
   });
-
   it("clears dependent locations when country or state changes", async () => {
     const client = setup();
-    await screen.findByRole("option", { name: "Country A" });
+    await waitFor(() => expect(screen.getByRole("combobox", { name: "Country" })).not.toBeDisabled());
     expect(screen.getByRole("combobox", { name: "State" })).toBeDisabled();
-    fireEvent.change(screen.getByRole("combobox", { name: "Country" }), { target: { value: "1" } });
-    await screen.findByRole("option", { name: "State A" });
-    fireEvent.change(screen.getByRole("combobox", { name: "State" }), { target: { value: "3" } });
-    await screen.findByRole("option", { name: "City A" });
-    fireEvent.change(screen.getByRole("combobox", { name: "City" }), { target: { value: "5" } });
-    fireEvent.change(screen.getByRole("combobox", { name: "State" }), { target: { value: "4" } });
-    expect(screen.getByRole("combobox", { name: "City" })).toHaveValue("");
-    fireEvent.change(screen.getByRole("combobox", { name: "Country" }), { target: { value: "2" } });
-    await waitFor(() => expect(screen.getByRole("combobox", { name: "State" })).toHaveValue(""));
-    expect(screen.getByRole("combobox", { name: "City" })).toHaveValue("");
+    await choose("Country", "Country A");
+    await waitFor(() => expect(screen.getByRole("combobox", { name: "State" })).not.toBeDisabled());
+    await choose("State", "State A");
+    await waitFor(() => expect(screen.getByRole("combobox", { name: "City" })).not.toBeDisabled());
+    await choose("City", "City A");
+    await choose("Country", "Country B");
+    await waitFor(() => expect(screen.getByRole("combobox", { name: "State" })).toHaveTextContent("Select state"));
+    expect(screen.getByRole("combobox", { name: "City" })).toHaveTextContent("Select state first");
     client.clear();
   });
 });
