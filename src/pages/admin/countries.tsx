@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Swal from "sweetalert2";
 import { AdminField, AdminForm } from "@/components/admin/form-controls";
-import { AdminRecordList } from "@/components/admin/record-list";
+import { AdminRecordList, DEFAULT_ADMIN_PAGE_SIZE } from "@/components/admin/record-list";
 import type { AdminColumn, AdminRecord } from "@/components/admin/record-list";
 import { AdminRecordView } from "@/components/admin/record-view";
 import { listCountries, createCountry, updateCountry, deleteCountry } from "@/services/countries";
@@ -34,7 +34,7 @@ export default function AdminCountriesPage({ mode = "list" }: { mode?: Mode }) {
 
   const records = useQuery({
     queryKey: ["admin-countries", variant, page, appliedSearch],
-    queryFn: () => listCountries({ search: appliedSearch, page, limit: 25 }),
+    queryFn: () => listCountries({ search: appliedSearch, page, limit: DEFAULT_ADMIN_PAGE_SIZE }),
   });
 
   const save = useMutation({
@@ -90,7 +90,7 @@ export default function AdminCountriesPage({ mode = "list" }: { mode?: Mode }) {
       title={'Manage Country'} description={'Maintain country codes, contact prefixes, and regional details.'} columns={columns}
       rows={records.data?.data ?? []} loading={records.isLoading} error={records.error instanceof Error ? records.error.message : ""}
       search={search} onSearchChange={setSearch} onSearch={(event: FormEvent) => { event.preventDefault(); setPage(1); setAppliedSearch(search); }}
-      onRefresh={() => { void records.refetch(); }} pagination={records.data?.pagination ?? { page, limit: 25, total: 0, pages: 1 }}
+      onRefresh={() => { void records.refetch(); }} pagination={records.data?.pagination ?? { page, limit: DEFAULT_ADMIN_PAGE_SIZE, total: 0, pages: 1 }}
       onPageChange={setPage} onView={setViewing} onEdit={openEdit}
       onDelete={confirmDelete}
       onAdd={openAdd}

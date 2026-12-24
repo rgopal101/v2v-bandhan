@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Swal from "sweetalert2";
 import { AdminField, AdminForm } from "@/components/admin/form-controls";
-import { AdminRecordList } from "@/components/admin/record-list";
+import { AdminRecordList, DEFAULT_ADMIN_PAGE_SIZE } from "@/components/admin/record-list";
 import type { AdminColumn, AdminRecord } from "@/components/admin/record-list";
 import { AdminRecordView } from "@/components/admin/record-view";
 import { listOnlineLeads, updateOnlineLead, deleteOnlineLead } from "@/services/online-leads";
@@ -34,7 +34,7 @@ export default function AdminOnlineLeadsPage({ mode = "list" }: { mode?: Mode })
 
   const records = useQuery({
     queryKey: ["admin-online-leads", variant, page, appliedSearch],
-    queryFn: () => listOnlineLeads({ search: appliedSearch, page, limit: 25 }),
+    queryFn: () => listOnlineLeads({ search: appliedSearch, page, limit: DEFAULT_ADMIN_PAGE_SIZE }),
   });
 
   const save = useMutation({
@@ -88,7 +88,7 @@ export default function AdminOnlineLeadsPage({ mode = "list" }: { mode?: Mode })
       title={'Online Leads List'} description={'Review pending website registrations and complete their follow-up.'} columns={columns}
       rows={records.data?.data ?? []} loading={records.isLoading} error={records.error instanceof Error ? records.error.message : ""}
       search={search} onSearchChange={setSearch} onSearch={(event: FormEvent) => { event.preventDefault(); setPage(1); setAppliedSearch(search); }}
-      onRefresh={() => { void records.refetch(); }} pagination={records.data?.pagination ?? { page, limit: 25, total: 0, pages: 1 }}
+      onRefresh={() => { void records.refetch(); }} pagination={records.data?.pagination ?? { page, limit: DEFAULT_ADMIN_PAGE_SIZE, total: 0, pages: 1 }}
       onPageChange={setPage} onView={setViewing} onEdit={openEdit}
       onDelete={confirmDelete}
       

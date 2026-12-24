@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 export type AdminRecord = Record<string, unknown> & { id: string | number };
 export type AdminColumn = { key: string; label: string; render?: (row: AdminRecord) => ReactNode };
 export type AdminPagination = { page: number; limit: number; total: number; pages: number };
+export const DEFAULT_ADMIN_PAGE_SIZE = 10;
 
 type Props = {
   title: string;
@@ -29,6 +30,11 @@ type Props = {
 
 export function AdminRecordList({ title, description, rows, columns, loading, error, search, onSearchChange, onSearch, onRefresh, pagination, onPageChange, onView, onEdit, onDelete, onAdd, addLabel = "Add record", editor }: Props) {
   if (editor) return <section className="min-w-0">{editor}</section>;
+  const pages = Math.max(1, pagination.pages);
+  const firstPage = Math.max(1, Math.min(pagination.page - 2, pages - 4));
+  const pageNumbers = Array.from({ length: Math.min(5, pages) }, (_, index) => firstPage + index);
+  const firstEntry = rows.length ? (pagination.page - 1) * pagination.limit + 1 : 0;
+  const lastEntry = rows.length ? Math.min(pagination.total, firstEntry + rows.length - 1) : 0;
   return <section className="min-w-0 space-y-5">
     <header>
       <h1 className="font-display text-3xl font-bold">{title}</h1>
@@ -44,9 +50,10 @@ export function AdminRecordList({ title, description, rows, columns, loading, er
       {onAdd && <Button type="button" onClick={onAdd}><Plus/>{addLabel}</Button>}
     </form>
     {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border-l-4 border-destructive bg-destructive/10 p-4"><p className="text-sm">{error}</p><Button variant="outline" onClick={onRefresh}>Retry</Button></div>}
-    <div className="min-w-0 overflow-x-auto border-y border-border">
-      <table className="w-full text-left text-sm">
-        <thead className="bg-muted"><tr>{columns.map(column => <th key={column.key} className="whitespace-nowrap px-4 py-3 font-semibold">{column.label}</th>)}<th className="px-4 py-3">Actions</th></tr></thead>
+    <p className="text-sm text-muted-foreground">{pagination.limit} entries per page</p>
+    <div className="min-w-0 overflow-x-auto rounded-md border border-border bg-card">
+      <table aria-label={title} className="bootstrap-table w-full text-left text-sm">
+        <thead><tr>{columns.map(column => <th scope="col" key={column.key} className="whitespace-nowrap px-4 py-3 font-semibold">{column.label}</th>)}<th scope="col" className="px-4 py-3">Actions</th></tr></thead>
         <tbody>{loading ? <tr><td colSpan={columns.length + 1} className="p-10 text-center text-muted-foreground">Loading records…</td></tr> : rows.length ? rows.map(row => <tr key={String(row.id)} className="border-t border-border">
           {columns.map(column => <td key={column.key} title={String(row[column.key] ?? "")} className="max-w-64 truncate px-4 py-3">{column.render ? column.render(row) : row[column.key] == null || row[column.key] === "" ? "—" : String(row[column.key])}</td>)}
           <td className="whitespace-nowrap px-4 py-3">
@@ -58,8 +65,12 @@ export function AdminRecordList({ title, description, rows, columns, loading, er
       </table>
     </div>
     <footer className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
-      <span>{pagination.total} records · Page {pagination.page} of {Math.max(1, pagination.pages)}</span>
-      <div className="flex gap-2"><Button variant="outline" size="icon" aria-label="Previous page" disabled={loading || pagination.page <= 1} onClick={() => onPageChange(pagination.page - 1)}><ChevronLeft/></Button><Button variant="outline" size="icon" aria-label="Next page" disabled={loading || pagination.page >= pagination.pages} onClick={() => onPageChange(pagination.page + 1)}><ChevronRight/></Button></div>
+      <span role="status">{loading ? "Loading records…" : `Showing ${firstEntry} to ${lastEntry} of ${pagination.total} entries`}</span>
+      <nav aria-label="Table pagination" className="bootstrap-pagination flex flex-wrap">
+        <Button type="button" variant="outline" size="icon" aria-label="Previous page" disabled={loading || pagination.page <= 1} onClick={() => onPageChange(pagination.page - 1)}><ChevronLeft/></Button>
+        {pageNumbers.map(number => <Button key={number} type="button" variant={number === pagination.page ? "default" : "outline"} size="icon" aria-label={`Page ${number}`} aria-current={number === pagination.page ? "page" : undefined} disabled={loading} onClick={() => onPageChange(number)}>{number}</Button>)}
+        <Button type="button" variant="outline" size="icon" aria-label="Next page" disabled={loading || pagination.page >= pages} onClick={() => onPageChange(pagination.page + 1)}><ChevronRight/></Button>
+      </nav>
     </footer>
   </section>;
 }

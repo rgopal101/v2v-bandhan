@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Swal from "sweetalert2";
 import { AdminField, AdminForm } from "@/components/admin/form-controls";
-import { AdminRecordList } from "@/components/admin/record-list";
+import { AdminRecordList, DEFAULT_ADMIN_PAGE_SIZE } from "@/components/admin/record-list";
 import type { AdminColumn, AdminRecord } from "@/components/admin/record-list";
 import { AdminRecordView } from "@/components/admin/record-view";
 import { deleteContact, listContacts, updateContact } from "@/services/contacts";
@@ -25,7 +25,7 @@ export default function AdminContactsPage() {
   const [viewing, setViewing] = useState<AdminRecord | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [formError, setFormError] = useState("");
-  const records = useQuery({ queryKey: ["admin-contacts", page, appliedSearch], queryFn: () => listContacts({ search: appliedSearch, page, limit: 25 }) });
+  const records = useQuery({ queryKey: ["admin-contacts", page, appliedSearch], queryFn: () => listContacts({ search: appliedSearch, page, limit: DEFAULT_ADMIN_PAGE_SIZE }) });
   const save = useMutation({
     mutationFn: async () => {
       if (!editing) throw new Error("No inquiry selected");
@@ -66,7 +66,7 @@ export default function AdminContactsPage() {
   </AdminForm> : undefined;
 
   return <>
-    <AdminRecordList title="Contact Inquiries" description="Review website enquiries and mark messages as read." columns={columns} rows={records.data?.data ?? []} loading={records.isLoading} error={records.error instanceof Error ? records.error.message : ""} search={search} onSearchChange={setSearch} onSearch={(event: FormEvent) => { event.preventDefault(); setPage(1); setAppliedSearch(search); }} onRefresh={() => { void records.refetch(); }} pagination={records.data?.pagination ?? { page, limit: 25, total: 0, pages: 1 }} onPageChange={setPage} onView={setViewing} onEdit={openEdit} onDelete={confirmDelete} editor={editor}/>
+    <AdminRecordList title="Contact Inquiries" description="Review website enquiries and mark messages as read." columns={columns} rows={records.data?.data ?? []} loading={records.isLoading} error={records.error instanceof Error ? records.error.message : ""} search={search} onSearchChange={setSearch} onSearch={(event: FormEvent) => { event.preventDefault(); setPage(1); setAppliedSearch(search); }} onRefresh={() => { void records.refetch(); }} pagination={records.data?.pagination ?? { page, limit: DEFAULT_ADMIN_PAGE_SIZE, total: 0, pages: 1 }} onPageChange={setPage} onView={setViewing} onEdit={openEdit} onDelete={confirmDelete} editor={editor}/>
     {viewing && <AdminRecordView title="Contact Inquiry" record={viewing} fields={detailFields} onClose={() => setViewing(null)}/>}
   </>;
 }

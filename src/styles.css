@@ -203,6 +203,44 @@
   box-shadow: var(--shadow-card);
 }
 
+/* Bootstrap-style tables without global Bootstrap resets. */
+@layer components {
+  .bootstrap-table {
+    border-collapse: collapse;
+    color: var(--color-card-foreground);
+  }
+  .bootstrap-table :is(th, td) {
+    border: 1px solid var(--color-border);
+    vertical-align: middle;
+  }
+  .bootstrap-table thead {
+    background: var(--color-muted);
+    border-bottom: 2px solid var(--color-border);
+  }
+  .bootstrap-table tbody tr:nth-of-type(odd) {
+    background: color-mix(in srgb, var(--color-muted) 55%, var(--color-card));
+  }
+  .bootstrap-table tbody tr:hover {
+    background: color-mix(in srgb, var(--color-muted) 85%, var(--color-card));
+  }
+  .bootstrap-pagination button {
+    border-radius: 0;
+  }
+  .bootstrap-pagination button + button {
+    margin-left: -1px;
+  }
+  .bootstrap-pagination button:first-child {
+    border-radius: 0.375rem 0 0 0.375rem;
+  }
+  .bootstrap-pagination button:last-child {
+    border-radius: 0 0.375rem 0.375rem 0;
+  }
+  .bootstrap-pagination button:focus-visible {
+    position: relative;
+    z-index: 1;
+  }
+}
+
 /* Flatpickr uses the same design tokens as the rest of the application. */
 .flatpickr-calendar {
   border: 1px solid var(--color-border);

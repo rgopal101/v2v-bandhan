@@ -52,3 +52,7 @@
 - [x] Correct every admin destination and menu API mapping to extensionless stored links, preserving permissions and compatibility redirects.
 - [x] Verify all menu destinations, old redirects, active menu groups, and regression tests — 29 API tests, 47 website tests, 26 direct pages, 26 friendly redirects, 26 PHP redirects, and menu highlighting/refresh passed using an isolated browser fixture.
 - [ ] Verify the deployed extensionless menu — requires the owner to upload the API and website and restart the API in Plesk.
+
+# Admin table design and pagination
+- [x] Apply Bootstrap-style tables across all 17 admin lists with a default of 10 entries per page.
+- [x] Verify pagination, search, form-only editing, and desktop/mobile rendering — 67 tests and isolated browser checks passed; live server verification requires website upload.

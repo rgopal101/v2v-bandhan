@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Swal from "sweetalert2";
 import { AdminField, AdminForm } from "@/components/admin/form-controls";
-import { AdminRecordList } from "@/components/admin/record-list";
+import { AdminRecordList, DEFAULT_ADMIN_PAGE_SIZE } from "@/components/admin/record-list";
 import type { AdminColumn, AdminRecord } from "@/components/admin/record-list";
 import { AdminRecordView } from "@/components/admin/record-view";
 import { listMembershipPlans, createMembershipPlan, updateMembershipPlan, deleteMembershipPlan } from "@/services/membership-plans";
@@ -34,7 +34,7 @@ export default function AdminMembershipPlansPage({ mode = "list" }: { mode?: Mod
 
   const records = useQuery({
     queryKey: ["admin-membership-plans", variant, page, appliedSearch],
-    queryFn: () => listMembershipPlans({ search: appliedSearch, page, limit: 25 }),
+    queryFn: () => listMembershipPlans({ search: appliedSearch, page, limit: DEFAULT_ADMIN_PAGE_SIZE }),
   });
 
   const save = useMutation({
@@ -85,7 +85,7 @@ export default function AdminMembershipPlansPage({ mode = "list" }: { mode?: Mod
       title={mode === 'add' ? 'Add Membership' : 'Membership List'} description={'Manage plan pricing, duration, benefits, and package notes.'} columns={columns}
       rows={records.data?.data ?? []} loading={records.isLoading} error={records.error instanceof Error ? records.error.message : ""}
       search={search} onSearchChange={setSearch} onSearch={(event: FormEvent) => { event.preventDefault(); setPage(1); setAppliedSearch(search); }}
-      onRefresh={() => { void records.refetch(); }} pagination={records.data?.pagination ?? { page, limit: 25, total: 0, pages: 1 }}
+      onRefresh={() => { void records.refetch(); }} pagination={records.data?.pagination ?? { page, limit: DEFAULT_ADMIN_PAGE_SIZE, total: 0, pages: 1 }}
       onPageChange={setPage} onView={setViewing} onEdit={openEdit}
       onDelete={confirmDelete}
       onAdd={openAdd}

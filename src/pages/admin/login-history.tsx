@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { AdminRecordList } from "@/components/admin/record-list";
+import { AdminRecordList, DEFAULT_ADMIN_PAGE_SIZE } from "@/components/admin/record-list";
 import type { AdminColumn, AdminRecord } from "@/components/admin/record-list";
 import { AdminRecordView } from "@/components/admin/record-view";
 import { listLoginHistory } from "@/services/login-history";
@@ -22,7 +22,7 @@ export default function AdminLoginHistoryPage() {
   const [viewing, setViewing] = useState<AdminRecord | null>(null);
   const records = useQuery({
     queryKey: ["admin-login-history", page, appliedSearch],
-    queryFn: () => listLoginHistory({ search: appliedSearch, page, limit: 25 }),
+    queryFn: () => listLoginHistory({ search: appliedSearch, page, limit: DEFAULT_ADMIN_PAGE_SIZE }),
   });
 
   return <>
@@ -37,7 +37,7 @@ export default function AdminLoginHistoryPage() {
       onSearchChange={setSearch}
       onSearch={(event: FormEvent) => { event.preventDefault(); setPage(1); setAppliedSearch(search); }}
       onRefresh={() => { void records.refetch(); }}
-      pagination={records.data?.pagination ?? { page, limit: 25, total: 0, pages: 1 }}
+      pagination={records.data?.pagination ?? { page, limit: DEFAULT_ADMIN_PAGE_SIZE, total: 0, pages: 1 }}
       onPageChange={setPage}
       onView={setViewing}
     />

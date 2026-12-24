@@ -30,7 +30,7 @@ function Compare() {
       <section className="container-page py-10">
         {list.length === 0 ? <EmptyState title="No profiles to compare" message="Add profiles using the Compare button on any profile page." /> : (
           <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-card-soft">
-            <table className="w-full text-sm">
+            <table className="bootstrap-table w-full text-sm">
               <thead>
                 <tr>
                   <th className="p-4 text-left bg-accent/40"></th>
