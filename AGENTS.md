@@ -21,3 +21,5 @@
 - Treat `api.v2vbandhan.com/` as the current external Node API source for updates; leave `backend/` historical unless explicitly requested, so deployment changes target the owner-selected application.
 
 - All protected admin pages share the admin shell and scoped admin design tokens; preserve the public theme and keep menu data and account identity sourced from their existing authenticated API responses.
+
+- Member extension tables have dedicated read routes/controllers/models; all related writes use the member create/update transaction to prevent partial profiles, while existing profile columns and unrelated modules remain unchanged.

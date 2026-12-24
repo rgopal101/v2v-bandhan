@@ -47,6 +47,7 @@ export default function AdminTagsPage({ mode = "list" }: { mode?: Mode }) {
     onSuccess: async () => {
       setEditorOpen(false); setEditing(null); setForm(emptyForm); setFormError("");
       await queryClient.invalidateQueries({ queryKey: ["admin-tags"] });
+      await queryClient.invalidateQueries({queryKey:["admin-member-options"]});
       await Swal.fire({ icon: "success", title: "Record saved", timer: 1000, showConfirmButton: false });
     },
     onError: error => setFormError(error instanceof Error ? error.message : "Save failed"),
@@ -54,7 +55,7 @@ export default function AdminTagsPage({ mode = "list" }: { mode?: Mode }) {
 
   const remove = useMutation({
     mutationFn: async (id: string | number) => deleteTag(id, { type: variant }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-tags"] }),
+    onSuccess: async () => {await queryClient.invalidateQueries({ queryKey: ["admin-tags"] });await queryClient.invalidateQueries({queryKey:["admin-member-options"]});},
     onError: error => Swal.fire({ icon: "error", title: "Delete failed", text: error instanceof Error ? error.message : "Request failed" }),
   });
 

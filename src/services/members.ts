@@ -4,8 +4,8 @@ import type { AdminResult } from "@/lib/admin-api";
 export type Member = { id: number } & Record<string, unknown>;
 export type MemberInput = Record<string, unknown>;
 export type ListOptions = { search?: string; page?: number; limit?: number };
-export type MemberChoice = { id: string | number; name: string };
-export type MemberFilters = { gender: MemberChoice[]; religion: MemberChoice[]; caste: MemberChoice[]; marital_status: MemberChoice[]; profile_created_by: MemberChoice[] };
+export type MemberChoice = { id: string | number; name: string; idc?: number };
+export type MemberFilters = { gender: MemberChoice[]; religion: MemberChoice[]; caste: MemberChoice[]; marital_status: MemberChoice[]; profile_created_by: MemberChoice[]; profession?: MemberChoice[] };
 
 export async function memberDropdowns() {
   const [filters, tongues, countries] = await Promise.all([
@@ -44,3 +44,6 @@ export function updateMember(id: string | number, data: MemberInput) {
 export function deleteMember(id: string | number) {
   return adminResponse(`/admin/members/${id}`, { method: "DELETE" });
 }
+
+export type MemberOptions = Record<string, MemberChoice[]>;
+export async function memberOptions(): Promise<MemberOptions> {return (await adminResponse<MemberOptions>("/admin/members/options")).data;}

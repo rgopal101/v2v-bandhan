@@ -1,5 +1,8 @@
 import * as model from '../models/members.js';
 import { fail, ok } from '../utils/http.js';
+import { memberOptions } from '../utils/member-options.js';
+import { normalizeDetails, detailsError, religionKind } from '../utils/member-validation.js';
+import { query } from '../db.js';
 
 function variant(req) {
   return 'members';
@@ -12,7 +15,7 @@ function page(req) {
 }
 
 function validationError(data, creating = false) {
-  const required = ["id_user", "first_name"];
+  const required = ["id_user", "first_name", "religion"];
   if (creating) {
     for (const field of required) if (data[field] === undefined || data[field] === null || String(data[field]).trim() === '') return `${field.replaceAll('_', ' ')} is required`;
   }
@@ -33,7 +36,7 @@ export async function list(req, res) {
 export async function view(req, res) {
   const record = await model.getById(req.params.id, variant(req), req.user.id);
   if (!record) return fail(res, 404, 'Member not found');
-  ok(res, record, 'Member loaded');
+  ok(res, {...record, details: await model.detailsById(record.id)}, 'Member loaded');
 }
 
 export async function create(req, res) {
@@ -46,7 +49,9 @@ export async function create(req, res) {
     if (data[field] === undefined || data[field] === '') data[field] = value;
   }
   Object.assign(data, { del: 0, added_by: String(req.user.id) });
-  const result = await model.create(data);
+  const prepared = await prepareDetails(data);
+  if(prepared.error) return fail(res,400,prepared.error);
+  const result = await model.create(data, prepared.details);
   if (!result.id) return fail(res, 400, 'No editable fields were supplied');
   ok(res, result, 'Member created');
 }
@@ -58,7 +63,9 @@ export async function update(req, res) {
   const data = { ...(req.body || {}), ...{} };
   const error = validationError(data, false);
   if (error) return fail(res, 400, error);
-  const result = await model.update(req.params.id, data, currentVariant, req.user.id);
+  const prepared = await prepareDetails(data,existing);
+  if(prepared.error) return fail(res,400,prepared.error);
+  const result = await model.update(req.params.id, data, currentVariant, req.user.id, prepared.details);
   ok(res, result, 'Member updated');
 }
 
@@ -66,4 +73,27 @@ export async function remove(req, res) {
   const result = await model.remove(req.params.id, variant(req), req.user.id);
   if (!result.affectedRows) return fail(res, 404, 'Member not found');
   ok(res, result, 'Member moved to deleted');
+}
+
+export async function options(req,res) {ok(res,await memberOptions(),'Member choices loaded');}
+async function prepareDetails(data,existing) {
+ if(!data.details) return existing?{}:{error:'Permanent and working address details are required'};
+ if(typeof data.details!=='object'||Array.isArray(data.details)) return {error:'Invalid member details'};
+ for(const key of ['addresses','education','occupations']) if(data.details[key]!==undefined&&(!Array.isArray(data.details[key])||data.details[key].length>50||data.details[key].some(r=>!r||typeof r!=='object'||Array.isArray(r)))) return {error:`Invalid ${key} records`};
+ const options=await memberOptions();
+ const religion=options.religion.find(o=>String(o.id)===String(data.religion??existing?.religion));
+ if(!religion) return {error:'Religion is required'};
+ if(data.highest_education&&!options.education_level.some(o=>String(o.id)===String(data.highest_education))&&String(existing?.highest_education)!==String(data.highest_education)) return {error:'Invalid highest education level'};
+ const previous=existing?await model.detailsById(existing.id):{};
+ if(!existing&&!data.details.addresses) return {error:'Permanent and working addresses are required'};
+ const details=normalizeDetails({...previous,...data.details},options,religion.name);
+ const error=detailsError(details,options);
+ if(error) return {error};
+ const sectKey={muslim:'muslim_sect',sikh:'sikh_sect',jain:'jain_sect',christian:'christian_denomination',buddhist:'buddhist_sect'}[religionKind(religion.name)];
+ if(details.sect&&sectKey&&!options[sectKey].some(o=>String(o.id)===String(details.sect))) return {error:'Invalid sect option'};
+ for(const a of details.addresses||[]) {
+  const rows=await query('SELECT c.id FROM tbl_city c JOIN tbl_state s ON s.id=c.state_id JOIN tbl_country co ON co.id=s.country_id WHERE c.id=? AND s.id=? AND co.id=? AND co.del=0',[a.city,a.state,a.country]);
+  if(!rows.length) return {error:'Address city, state and country must match'};
+ }
+ return {details};
 }

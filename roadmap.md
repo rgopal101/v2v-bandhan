@@ -65,3 +65,9 @@
 - [ ] Define notifications and secure password-change requirements separately — awaits a follow-up scope decision, not part of this layout update.
 
 - [ ] Verify the new admin layout with the live account after website upload — requires owner deployment and authorized access.
+
+# Complete Add/Edit Member requirements
+- [x] Implement tag-backed member options, related storage, transactions, and server validation in the current external API source.
+- [x] Extend the existing member form with conditional community, horoscope, addresses, multiple education and occupation sections.
+- [x] Test rules, API transactions, and desktop/mobile create/edit flows — 80 website and 41 API tests passed; browser checks used isolated fixtures, not live writes.
+- [ ] Deploy member tables/tag setup and API/site changes in Plesk — requires owner deployment and live authenticated verification.

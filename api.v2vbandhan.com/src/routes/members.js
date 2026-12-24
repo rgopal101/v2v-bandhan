@@ -4,6 +4,7 @@ import { asyncHandler } from '../utils/http.js';
 
 const router = Router();
 router.get('/', asyncHandler(controller.list));
+router.get('/options', asyncHandler(controller.options));
 router.get('/:id', asyncHandler(controller.view));
 router.post('/', asyncHandler(controller.create));
 router.put('/:id', asyncHandler(controller.update));

@@ -21,8 +21,16 @@ import testimonials from './testimonials.js';
 import localLeads from './local-leads.js';
 import contacts from './contacts.js';
 
+import memberDetails from './member-details.js';
+import memberAddresses from './member-addresses.js';
+import memberEducation from './member-education.js';
+import memberOccupations from './member-occupations.js';
 const router = Router();
 router.use(authenticate, adminOnly);
+router.use('/member-details',memberDetails);
+router.use('/member-addresses',memberAddresses);
+router.use('/member-education',memberEducation);
+router.use('/member-occupations',memberOccupations);
 
 router.get('/menu', asyncHandler(async (req, res) => {
   const rows = await query('SELECT id,name,link,idmenu,ord,icon,del FROM tbl_menu WHERE del=0 ORDER BY ord,id');

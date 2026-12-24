@@ -6,13 +6,15 @@ import { AdminField, AdminForm } from "@/components/admin/form-controls";
 import { AdminRecordList, DEFAULT_ADMIN_PAGE_SIZE } from "@/components/admin/record-list";
 import type { AdminColumn, AdminRecord } from "@/components/admin/record-list";
 import { AdminRecordView } from "@/components/admin/record-view";
-import { listMembers, createMember, updateMember, deleteMember, memberDropdowns, memberLocations } from "@/services/members";
+import { listMembers, createMember, updateMember, deleteMember, memberDropdowns, memberLocations, memberOptions, getMember } from "@/services/members";
+import { clearCommunity, emptyDetails, memberDetailErrors, restoreDetails, synchronizedDetails } from '@/lib/member-details';
+import { CommunityFields, EducationSection, MemberSection, OccupationSection, WorkingAddress, preparedDetails } from '@/components/admin/member-detail-sections';
 import type { MemberChoice } from "@/services/members";
 
 type Mode = "list" | "add";
 type FormState = Record<string, string>;
 
-const emptyForm: FormState = {"id_user": "", "first_name": "", "last_name": "", "date_of_birth": "", "gender": "", "profile_created_by": "", "email": "", "mobile_no": "", "marital_status": "", "mother_tongue": "", "religion": "", "caste": "", "country_living_in": "", "state_living_in": "", "city_living_in": "", "address": "", "about_profile": "", "profile_photo": "", "status": "Active", "featured": "0"};
+const emptyForm: FormState = {"id_user": "", "highest_education": "", "employed_in": "", "occupation": "", "annual_income": "", "first_name": "", "last_name": "", "date_of_birth": "", "gender": "", "profile_created_by": "", "email": "", "mobile_no": "", "marital_status": "", "mother_tongue": "", "religion": "", "caste": "", "country_living_in": "", "state_living_in": "", "city_living_in": "", "address": "", "about_profile": "", "profile_photo": "", "status": "Active", "featured": "0"};
 const columns: AdminColumn[] = [{"key": "first_name", "label": "First name"}, {"key": "last_name", "label": "Last name"}, {"key": "email", "label": "Email"}, {"key": "mobile_no", "label": "Mobile"}, {"key": "status", "label": "Status"}, {"key": "featured", "label": "Featured"}];
 const detailFields: AdminColumn[] = [...columns, ...[{"key": "date_of_birth", "label": "Date of birth"}, {"key": "gender", "label": "Gender"}, {"key": "profile_created_by", "label": "Created by"}, {"key": "address", "label": "Address"}, {"key": "about_profile", "label": "About"}]];
 
@@ -27,15 +29,34 @@ export default function AdminMembersPage({ mode = "list" }: { mode?: Mode }) {
   const [viewing, setViewing] = useState<AdminRecord | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [formError, setFormError] = useState("");
+  const [details, setDetails] = useState(emptyDetails);
+  const [fieldErrors, setFieldErrors] = useState<Record<string,string>>({});
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailsReady, setDetailsReady] = useState(true);
+  const options = useQuery({queryKey:['admin-member-options'],queryFn:memberOptions,enabled:editorOpen,retry:false});
   const dropdowns = useQuery({ queryKey: ["admin-member-dropdowns"], queryFn: memberDropdowns, enabled: editorOpen, staleTime: 300000, retry: false });
   const states = useQuery({ queryKey: ["admin-member-states", form.country_living_in], queryFn: () => memberLocations("state", form.country_living_in), enabled: editorOpen && !!form.country_living_in, staleTime: 300000, retry: false });
   const cities = useQuery({ queryKey: ["admin-member-cities", form.state_living_in], queryFn: () => memberLocations("city", form.state_living_in), enabled: editorOpen && !!form.state_living_in, staleTime: 300000, retry: false });
   const choices = (rows?: MemberChoice[]) => (rows ?? []).map(row => ({ value: String(row.id), label: row.name }));
 
+  const religionName = (options.data?.religion || dropdownsReligion()).find(r=>String(r.id)===form.religion)?.name || '';
+  function dropdownsReligion() {return dropdowns.data?.religion || [];}
+  const permanent = details.addresses.find(a=>a.kind==='permanent')!;
+  const detailProps = {details,setDetails:(next:typeof details)=>{
+    if(next.caste_text!==details.caste_text) setField('caste',options.data?.caste?.some(c=>String(c.id)===next.caste_text)?next.caste_text:'');
+    setDetails(next);
+  },options:options.data||{},religionName,errors:fieldErrors,countries:dropdownsCountries(),loading:options.isFetching};
+  function dropdownsCountries() {return dropdowns.data?.countries||[];}
+
+
   useEffect(() => {
-    setPage(1); setSearch(""); setAppliedSearch(""); setEditing(null);
-    setForm(emptyForm); setFormError(""); setEditorOpen(mode === "add");
+    setPage(1); setSearch(""); setAppliedSearch(""); setEditing(null); setDetailsReady(true);
+    setForm(emptyForm); setDetails(emptyDetails()); setFieldErrors({}); setFormError(""); setEditorOpen(mode === "add");
   }, [mode]);
+
+  useEffect(()=>{
+    setDetails(current=>synchronizedDetails({...current,addresses:current.addresses.map(a=>a.kind==='permanent'?{...a,country:form.country_living_in,state:form.state_living_in,city:form.city_living_in}:a)}));
+  },[form.country_living_in,form.state_living_in,form.city_living_in]);
 
   const records = useQuery({
     queryKey: ["admin-members", variant, page, appliedSearch],
@@ -44,14 +65,25 @@ export default function AdminMembersPage({ mode = "list" }: { mode?: Mode }) {
 
   const save = useMutation({
     mutationFn: async () => {
+      if(detailLoading || !detailsReady) throw new Error('Wait for member details to load');
+      if(options.isError || !options.data) throw new Error('Load member choices before saving. Deploy the updated member API if unavailable.');
+      const addresses = details.addresses.map(a=>a.kind==='permanent'?{...a,country:form.country_living_in,state:form.state_living_in,city:form.city_living_in}:a);
+      const prepared = preparedDetails({...details,addresses});
+      const errors = memberDetailErrors(prepared,form.religion);
+      if(!form.first_name.trim()) errors.first_name="First name is required.";
+      if(!form.id_user.trim()) errors.id_user="User ID is required.";
+      if(form.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errors.email="Enter a valid email address.";
+      setFieldErrors(errors);
+      if(Object.keys(errors).length) throw new Error('Please complete the highlighted fields.');
+      const payload = {...form, address:permanent.line1, details:prepared};
       if (!form.id_user.trim()) throw new Error('Id user is required');
       if (!form.first_name.trim()) throw new Error('First name is required');
       if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) throw new Error('Enter a valid email address');
-      if (editing) return updateMember(editing.id, form);
-      return createMember(form);
+      if (editing) return updateMember(editing.id, payload);
+      return createMember(payload);
     },
     onSuccess: async () => {
-      setEditorOpen(false); setEditing(null); setForm(emptyForm); setFormError("");
+      setEditorOpen(false); setEditing(null); setForm(emptyForm); setDetails(emptyDetails()); setFieldErrors({}); setFormError("");
       await queryClient.invalidateQueries({ queryKey: ["admin-members"] });
       await Swal.fire({ icon: "success", title: "Record saved", timer: 1000, showConfirmButton: false });
     },
@@ -65,44 +97,76 @@ export default function AdminMembersPage({ mode = "list" }: { mode?: Mode }) {
   });
 
   function setField(field: string, value: string) { setForm(current => ({ ...current, [field]: value })); }
-  function openAdd() { setEditing(null); setForm(emptyForm); setFormError(""); setEditorOpen(true); }
-  function openEdit(row: AdminRecord) {
-    setForm(Object.fromEntries(Object.keys(emptyForm).map(key => [key, String(row[key] ?? "")])));
-    setEditing(row); setFormError(""); setEditorOpen(true);
+  function openAdd() { setDetailsReady(true); setDetails(emptyDetails()); setFieldErrors({}); setEditing(null); setForm(emptyForm); setFormError(""); setEditorOpen(true); }
+  async function openEdit(row: AdminRecord) {
+    setEditing(row); setFormError(""); setFieldErrors({}); setEditorOpen(true); setDetailLoading(true); setDetailsReady(false);
+    try {
+      const loaded = await queryClient.fetchQuery({queryKey:['admin-member-detail',row.id],queryFn:()=>getMember(row.id),staleTime:0});
+      const record=loaded.data;
+      setForm(Object.fromEntries(Object.keys(emptyForm).map(key => [key, String(record[key] ?? "")])));
+      const restored=restoreDetails(record.details);
+      if(!restored.addresses.find(a=>a.kind==='permanent')?.line1) restored.addresses=restored.addresses.map(a=>a.kind==='permanent'?{...a,line1:String(record.address||'')}:a);
+      if(!restored.caste_text&&record.caste) restored.caste_text=String(record.caste);
+      setDetails(restored); setDetailsReady(true);
+    } catch(error) {setFormError(error instanceof Error?error.message:'Could not load member details');}
+    finally {setDetailLoading(false);}
   }
   async function confirmDelete(row: AdminRecord) {
     const answer = await Swal.fire({ icon: "warning", title: "Delete this record?", showCancelButton: true, confirmButtonText: "Delete" });
     if (answer.isConfirmed) remove.mutate(row.id);
   }
 
-  const editor = editorOpen ? <AdminForm title={editing ? "Edit record" : mode === 'add' ? 'Add Member' : 'Members List'} saving={save.isPending} error={formError} onCancel={() => { setEditorOpen(false); setEditing(null); }} onSubmit={(event: FormEvent) => { event.preventDefault(); save.mutate(); }}>
-      <div className="col-span-full border-b border-border pb-2 pt-2 text-sm font-semibold text-primary">Personal details</div>
-      <AdminField label="User ID" value={form.id_user} onChange={value => setField("id_user", value)} type="number" required/>
-      <AdminField label="First name" value={form.first_name} onChange={value => setField("first_name", value)} required/>
+  const editor = editorOpen ? <AdminForm noValidate title={editing ? "Edit record" : mode === 'add' ? 'Add Member' : 'Members List'} saving={save.isPending||detailLoading} error={formError} onCancel={() => { setEditorOpen(false); setEditing(null); }} onSubmit={(event: FormEvent) => { event.preventDefault(); save.mutate(); }}>
+      <MemberSection title="Personal Information" description="Member identity and contact information.">
+      <AdminField label="User ID" value={form.id_user} onChange={value => setField("id_user", value)} type="number" required error={fieldErrors.id_user}/>
+      <AdminField label="First name" value={form.first_name} onChange={value => setField("first_name", value)} required error={fieldErrors.first_name}/>
       <AdminField label="Last name" value={form.last_name} onChange={value => setField("last_name", value)}/>
       <AdminField label="Date of birth" value={form.date_of_birth} onChange={value => setField("date_of_birth", value)} type="date"/>
       {(dropdowns.isError || states.isError || cities.isError) && <div role="alert" className="md:col-span-2 text-sm text-destructive">Could not load dropdown choices. Existing values are preserved. <button type="button" className="underline" onClick={() => { void dropdowns.refetch(); if (form.country_living_in) void states.refetch(); if (form.state_living_in) void cities.refetch(); }}>Retry choices</button></div>}
       <AdminField label="Gender" value={form.gender} onChange={value => setField("gender", value)} options={choices(dropdowns.data?.gender)} disabled={dropdowns.isFetching} placeholder={dropdowns.isFetching ? "Loading choices…" : undefined}/>
       <AdminField label="Profile created by" value={form.profile_created_by} onChange={value => setField("profile_created_by", value)} options={choices(dropdowns.data?.profile_created_by)} disabled={dropdowns.isFetching}/>
-      <div className="col-span-full border-b border-border pb-2 pt-2 text-sm font-semibold text-primary">Contact details</div>
-      <AdminField label="Email" value={form.email} onChange={value => setField("email", value)} type="email"/>
+      
+      <AdminField label="Email" value={form.email} onChange={value => setField("email", value)} type="email" error={fieldErrors.email}/>
       <AdminField label="Mobile number" value={form.mobile_no} onChange={value => setField("mobile_no", value)}/>
-      <div className="col-span-full border-b border-border pb-2 pt-2 text-sm font-semibold text-primary">Community & background</div>
+      </MemberSection>
+      {detailLoading && <p role="status" className="col-span-full text-sm">Loading member details…</p>}
+      {options.isError && <p role="alert" className="col-span-full text-sm text-destructive">Could not load member options. Upload the updated API and complete member setup. <button type="button" className="underline" onClick={()=>void options.refetch()}>Retry member options</button></p>}
+      <MemberSection title="Religion & Community Details" description="Religion is required. All community details are optional / अन्य विवरण वैकल्पिक हैं.">
       <AdminField label="Marital status" value={form.marital_status} onChange={value => setField("marital_status", value)} options={choices(dropdowns.data?.marital_status)} disabled={dropdowns.isFetching}/>
       <AdminField label="Mother tongue" value={form.mother_tongue} onChange={value => setField("mother_tongue", value)} options={choices(dropdowns.data?.mother_tongue)} disabled={dropdowns.isFetching}/>
-      <AdminField label="Religion" value={form.religion} onChange={value => setField("religion", value)} options={choices(dropdowns.data?.religion)} disabled={dropdowns.isFetching}/>
-      <AdminField label="Caste" value={form.caste} onChange={value => setField("caste", value)} options={choices(dropdowns.data?.caste)} disabled={dropdowns.isFetching}/>
-      <div className="col-span-full border-b border-border pb-2 pt-2 text-sm font-semibold text-primary">Location</div>
-      <AdminField label="Country" value={form.country_living_in} onChange={value => setForm(current => ({ ...current, country_living_in: value, state_living_in: "", city_living_in: "" }))} options={choices(dropdowns.data?.countries)} disabled={dropdowns.isFetching}/>
-      <AdminField label="State" value={form.state_living_in} onChange={value => setForm(current => ({ ...current, state_living_in: value, city_living_in: "" }))} options={choices(states.data)} disabled={!form.country_living_in || states.isFetching} placeholder={!form.country_living_in ? "Select country first" : states.isFetching ? "Loading states…" : undefined}/>
-      <AdminField label="City" value={form.city_living_in} onChange={value => setField("city_living_in", value)} options={choices(cities.data)} disabled={!form.state_living_in || cities.isFetching} placeholder={!form.state_living_in ? "Select state first" : cities.isFetching ? "Loading cities…" : undefined}/>
-      <div className="col-span-full border-b border-border pb-2 pt-2 text-sm font-semibold text-primary">Profile information</div>
-      <AdminField label="Address" value={form.address} onChange={value => setField("address", value)} type="textarea"/>
+      <AdminField label="Religion" value={form.religion} onChange={value => {setForm(current=>({...current,religion:value,caste:'',sub_caste:''}));setDetails(clearCommunity(details));}} options={choices(options.data?.religion||dropdowns.data?.religion)} disabled={options.isFetching} required error={fieldErrors.religion}/>
+      <CommunityFields {...detailProps}/>
+      </MemberSection>
+      <MemberSection title="Horoscope Details" description="Keep registration simple. Detailed astrology integration is planned for Phase 2.">
+      <AdminField label="क्या कुंडली मिलान आवश्यक है? / Is Kundli Milan Required?" value={details.kundli_required?'1':'0'} onChange={v=>setDetails({...details,kundli_required:v==='1'})} options={[{value:'1',label:'हाँ / Yes'},{value:'0',label:'नहीं / No'}]} info="Technical horoscope details are not required / तकनीकी कुंडली जानकारी आवश्यक नहीं है."/>
+      {details.kundli_required&&<p className="col-span-full border-l-2 border-primary bg-muted/40 p-3 text-xs">Kundli matching requested. No technical horoscope information is needed now / अभी तकनीकी जानकारी भरना आवश्यक नहीं है.</p>}
+      </MemberSection>
+      <MemberSection title="Permanent Address" description="Provide your permanent residence. Address line 2 is optional.">
+      <AdminField label="Permanent address line 1" value={permanent.line1} onChange={v=>setDetails(synchronizedDetails({...details,addresses:details.addresses.map(a=>a.kind==='permanent'?{...a,line1:v}:a)}))} required error={fieldErrors['permanent.line1']}/>
+      <AdminField label="Permanent address line 2" value={permanent.line2} onChange={v=>setDetails(synchronizedDetails({...details,addresses:details.addresses.map(a=>a.kind==='permanent'?{...a,line2:v}:a)}))}/>
+      <AdminField label="Permanent postal code" value={permanent.postal_code} onChange={v=>setDetails(synchronizedDetails({...details,addresses:details.addresses.map(a=>a.kind==='permanent'?{...a,postal_code:v}:a)}))} required error={fieldErrors['permanent.postal_code']}/>
+      <AdminField label="Country" value={form.country_living_in} onChange={value => setForm(current => ({ ...current, country_living_in: value, state_living_in: "", city_living_in: "" }))} options={choices(dropdowns.data?.countries)} disabled={dropdowns.isFetching} required error={fieldErrors["permanent.country"]}/>
+      <AdminField label="State" value={form.state_living_in} onChange={value => setForm(current => ({ ...current, state_living_in: value, city_living_in: "" }))} options={choices(states.data)} disabled={!form.country_living_in || states.isFetching} placeholder={!form.country_living_in ? "Select country first" : states.isFetching ? "Loading states…" : undefined} required error={fieldErrors["permanent.state"]}/>
+      <AdminField label="City" value={form.city_living_in} onChange={value => setField("city_living_in", value)} options={choices(cities.data)} disabled={!form.state_living_in || cities.isFetching} placeholder={!form.state_living_in ? "Select state first" : cities.isFetching ? "Loading cities…" : undefined} required error={fieldErrors["permanent.city"]}/>
+      </MemberSection>
+      <WorkingAddress {...detailProps}/>
+      <MemberSection title="Education Overview" description="Education levels use their own tag group, separate from Religion and course choices.">
+      <AdminField label="Highest Education" value={form.highest_education} onChange={v=>setField('highest_education',v)} options={choices([...(options.data?.education_level||[]),...(options.data?.course_degree?.filter(c=>String(c.id)===form.highest_education)||[])])} disabled={options.isFetching}/>
+      </MemberSection>
+      <EducationSection {...detailProps}/>
+      <OccupationSection {...detailProps}/>
+      <MemberSection title="Existing Employment Information" description="Existing occupation and income values remain available without changing their original mappings.">
+      <AdminField label="Existing occupation" value={form.occupation} onChange={v=>setField('occupation',v)} options={choices(dropdowns.data?.profession)}/>
+      <AdminField label="Employed in" value={form.employed_in} onChange={v=>setField('employed_in',v)} options={choices(options.data?.employed_in)}/>
+      <AdminField label="Annual income" value={form.annual_income} onChange={v=>setField('annual_income',v)}/>
+      </MemberSection>
+      <MemberSection title="Profile & Account Visibility" description="Preserve profile information and visibility settings.">
       <AdminField label="About profile" value={form.about_profile} onChange={value => setField("about_profile", value)} type="textarea"/>
       <AdminField label="Profile photo filename" value={form.profile_photo} onChange={value => setField("profile_photo", value)}/>
-      <div className="col-span-full border-b border-border pb-2 pt-2 text-sm font-semibold text-primary">Account visibility</div>
+
       <AdminField label="Status" value={form.status} onChange={value => setField("status", value)} options={["Active", "Inactive", "Blocked"]}/>
       <AdminField label="Featured" value={form.featured} onChange={value => setField("featured", value)} options={["0", "1"]}/>
+      </MemberSection>
   </AdminForm> : undefined;
 
   return <>
