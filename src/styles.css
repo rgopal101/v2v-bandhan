@@ -280,6 +280,15 @@
   }
 }
 
+/* Compact admin tables; leave public tables and other controls unchanged. */
+.admin-theme .bootstrap-table :is(th, td) {
+  padding: 0.3125rem 0.75rem;
+}
+.admin-theme .bootstrap-table td button {
+  width: 2rem;
+  height: 2rem;
+}
+
 /* Flatpickr uses the same design tokens as the rest of the application. */
 .flatpickr-calendar {
   border: 1px solid var(--border);
