@@ -28,6 +28,7 @@ type Props = {
 };
 
 export function AdminRecordList({ title, description, rows, columns, loading, error, search, onSearchChange, onSearch, onRefresh, pagination, onPageChange, onView, onEdit, onDelete, onAdd, addLabel = "Add record", editor }: Props) {
+  if (editor) return <section className="min-w-0">{editor}</section>;
   return <section className="min-w-0 space-y-5">
     <header>
       <h1 className="font-display text-3xl font-bold">{title}</h1>
@@ -43,7 +44,6 @@ export function AdminRecordList({ title, description, rows, columns, loading, er
       {onAdd && <Button type="button" onClick={onAdd}><Plus/>{addLabel}</Button>}
     </form>
     {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border-l-4 border-destructive bg-destructive/10 p-4"><p className="text-sm">{error}</p><Button variant="outline" onClick={onRefresh}>Retry</Button></div>}
-    {editor}
     <div className="min-w-0 overflow-x-auto border-y border-border">
       <table className="w-full text-left text-sm">
         <thead className="bg-muted"><tr>{columns.map(column => <th key={column.key} className="whitespace-nowrap px-4 py-3 font-semibold">{column.label}</th>)}<th className="px-4 py-3">Actions</th></tr></thead>

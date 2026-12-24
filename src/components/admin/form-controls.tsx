@@ -43,7 +43,7 @@ type FormProps = {
 export function AdminForm({ title, children, saving, error, onSubmit, onCancel }: FormProps) {
   return <form onSubmit={onSubmit} className="rounded-xl border border-border bg-card p-5 shadow-sm">
     <div className="mb-5 flex items-center justify-between gap-3">
-      <h2 className="font-display text-xl font-bold">{title}</h2>
+      <h1 className="font-display text-xl font-bold">{title}</h1>
       <Button type="button" variant="ghost" size="icon" aria-label="Close editor" onClick={onCancel}><X/></Button>
     </div>
     {error && <p role="alert" className="mb-4 border-l-4 border-destructive bg-destructive/10 p-3 text-sm">{error}</p>}
