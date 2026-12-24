@@ -165,7 +165,15 @@ export default function AdminMembersPage({ mode = "list" }: { mode?: Mode }) {
       <AdminField label="Profile photo filename" value={form.profile_photo} onChange={value => setField("profile_photo", value)}/>
 
       <AdminField label="Status" value={form.status} onChange={value => setField("status", value)} options={["Active", "Inactive", "Blocked"]}/>
-      <AdminField label="Featured" value={form.featured} onChange={value => setField("featured", value)} options={["0", "1"]}/>
+      <div className="text-xs font-semibold text-foreground">
+        <span id="member-featured-label">Featured</span>
+        <div className="mt-1 flex h-9 items-center gap-3">
+          <button type="button" role="switch" aria-labelledby="member-featured-label" aria-checked={form.featured === "1"} onClick={() => setField("featured", form.featured === "1" ? "0" : "1")} className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${form.featured === "1" ? "bg-primary" : "bg-muted-foreground/30"}`}>
+            <span aria-hidden="true" className={`h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${form.featured === "1" ? "translate-x-5" : "translate-x-0"}`}/>
+          </button>
+          <span className="font-normal text-muted-foreground">{form.featured === "1" ? "On" : "Off"}</span>
+        </div>
+      </div>
       </MemberSection>
   </AdminForm> : undefined;
 
