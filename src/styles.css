@@ -203,25 +203,64 @@
   box-shadow: var(--shadow-card);
 }
 
+/* Admin-only palette: the public website keeps its existing brand. */
+.admin-theme {
+  --background: #F8FAFC;
+  --foreground: #1E293B;
+  --card: #FFFFFF;
+  --card-foreground: #1E293B;
+  --popover: #FFFFFF;
+  --popover-foreground: #1E293B;
+  --primary: #4338CA;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F1F5F9;
+  --secondary-foreground: #475569;
+  --muted: #F1F5F9;
+  --muted-foreground: #64748B;
+  --accent: #EEF2FF;
+  --accent-foreground: #4338CA;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --border: #E2E8F0;
+  --input: #E2E8F0;
+  --ring: #6366F1;
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #1E293B;
+  --sidebar-primary: #4338CA;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #EEF2FF;
+  --sidebar-accent-foreground: #4338CA;
+  --sidebar-border: #E2E8F0;
+  --sidebar-ring: #6366F1;
+  --shadow-elegant: 0 16px 40px -12px rgb(15 23 42 / 0.15);
+  font-family: var(--font-sans);
+  color-scheme: light;
+}
+.admin-theme :is(h1, h2, h3, h4, .font-display) {
+  font-family: var(--font-sans);
+}
+.admin-theme details > summary::-webkit-details-marker { display: none; }
+.admin-theme dialog { color: var(--foreground); }
+
 /* Bootstrap-style tables without global Bootstrap resets. */
 @layer components {
   .bootstrap-table {
     border-collapse: collapse;
-    color: var(--color-card-foreground);
+    color: var(--card-foreground);
   }
   .bootstrap-table :is(th, td) {
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--border);
     vertical-align: middle;
   }
   .bootstrap-table thead {
-    background: var(--color-muted);
-    border-bottom: 2px solid var(--color-border);
+    background: var(--muted);
+    border-bottom: 2px solid var(--border);
   }
   .bootstrap-table tbody tr:nth-of-type(odd) {
-    background: color-mix(in srgb, var(--color-muted) 55%, var(--color-card));
+    background: color-mix(in srgb, var(--muted) 55%, var(--card));
   }
   .bootstrap-table tbody tr:hover {
-    background: color-mix(in srgb, var(--color-muted) 85%, var(--color-card));
+    background: color-mix(in srgb, var(--muted) 85%, var(--card));
   }
   .bootstrap-pagination button {
     border-radius: 0;
@@ -243,53 +282,53 @@
 
 /* Flatpickr uses the same design tokens as the rest of the application. */
 .flatpickr-calendar {
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--color-popover);
-  color: var(--color-popover-foreground);
+  background: var(--popover);
+  color: var(--popover-foreground);
   box-shadow: var(--shadow-elegant);
 }
 .flatpickr-calendar.arrowTop::before,
 .flatpickr-calendar.arrowTop::after {
-  border-bottom-color: var(--color-popover);
+  border-bottom-color: var(--popover);
 }
 .flatpickr-calendar.arrowBottom::before,
 .flatpickr-calendar.arrowBottom::after {
-  border-top-color: var(--color-popover);
+  border-top-color: var(--popover);
 }
 .flatpickr-months .flatpickr-month,
 .flatpickr-current-month,
 .flatpickr-weekday,
 .flatpickr-time {
-  background: var(--color-popover);
-  color: var(--color-popover-foreground);
+  background: var(--popover);
+  color: var(--popover-foreground);
 }
 .flatpickr-day {
-  color: var(--color-popover-foreground);
+  color: var(--popover-foreground);
 }
 .flatpickr-day:hover,
 .flatpickr-day:focus,
 .flatpickr-day.today:not(.selected) {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-accent-foreground);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-foreground);
 }
 .flatpickr-day.selected,
 .flatpickr-day.selected:hover,
 .flatpickr-day.selected:focus {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-primary-foreground);
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
 .flatpickr-day.flatpickr-disabled,
 .flatpickr-day.prevMonthDay,
 .flatpickr-day.nextMonthDay {
-  color: var(--color-muted-foreground);
+  color: var(--muted-foreground);
 }
 .flatpickr-time input:hover,
 .flatpickr-time input:focus,
 .flatpickr-time .flatpickr-am-pm:hover,
 .flatpickr-time .flatpickr-am-pm:focus {
-  background: var(--color-accent);
-  color: var(--color-accent-foreground);
+  background: var(--accent);
+  color: var(--accent-foreground);
 }

@@ -1,6 +1,7 @@
 import type { FormEvent, ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Eye, Pencil, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/admin/page-header";
 
 export type AdminRecord = Record<string, unknown> & { id: string | number };
 export type AdminColumn = { key: string; label: string; render?: (row: AdminRecord) => ReactNode };
@@ -36,10 +37,8 @@ export function AdminRecordList({ title, description, rows, columns, loading, er
   const firstEntry = rows.length ? (pagination.page - 1) * pagination.limit + 1 : 0;
   const lastEntry = rows.length ? Math.min(pagination.total, firstEntry + rows.length - 1) : 0;
   return <section className="min-w-0 space-y-5">
-    <header>
-      <h1 className="font-display text-3xl font-bold">{title}</h1>
-      {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
-    </header>
+    <PageHeader title={title} description={description} actions={onAdd ? <Button type="button" onClick={onAdd}><Plus/>{addLabel}</Button> : undefined}/>
+    <div className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm md:p-5">
     <form onSubmit={onSearch} className="flex flex-wrap items-center gap-3">
       <div className="flex min-w-0 basis-full items-center gap-2 rounded-md border border-input px-3 sm:basis-40 sm:flex-1">
         <Search className="h-4 w-4 shrink-0 text-muted-foreground"/>
@@ -47,7 +46,6 @@ export function AdminRecordList({ title, description, rows, columns, loading, er
       </div>
       <Button type="submit" variant="outline"><Search/>Search</Button>
       <Button type="button" variant="outline" size="icon" title="Refresh records" aria-label="Refresh records" onClick={onRefresh}><RefreshCw/></Button>
-      {onAdd && <Button type="button" onClick={onAdd}><Plus/>{addLabel}</Button>}
     </form>
     {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border-l-4 border-destructive bg-destructive/10 p-4"><p className="text-sm">{error}</p><Button variant="outline" onClick={onRefresh}>Retry</Button></div>}
     <p className="text-sm text-muted-foreground">{pagination.limit} entries per page</p>
@@ -72,5 +70,6 @@ export function AdminRecordList({ title, description, rows, columns, loading, er
         <Button type="button" variant="outline" size="icon" aria-label="Next page" disabled={loading || pagination.page >= pages} onClick={() => onPageChange(pagination.page + 1)}><ChevronRight/></Button>
       </nav>
     </footer>
+    </div>
   </section>;
 }

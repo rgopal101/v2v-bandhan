@@ -44,6 +44,9 @@ export function FlatpickrInput({ value, onChange, pickerType = "date", className
       noCalendar: pickerType === "time",
       time_24hr: true,
       onChange: (_dates, savedValue) => onChangeRef.current(savedValue),
+      onReady: (_dates, _value, instance) => {
+        if (inputRef.current?.closest(".admin-theme")) instance.calendarContainer?.classList.add("admin-theme");
+      },
     });
     pickerRef.current = picker;
     picker.input.setAttribute("aria-haspopup", "dialog");

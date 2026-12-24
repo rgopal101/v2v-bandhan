@@ -1,123 +1,65 @@
 import { Link, Outlet, useNavigate, useLocation } from "react-router-dom";
-import { LayoutDashboard, Users, ChevronLeft, ChevronDown, LogOut, Database, RefreshCw } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { ShieldCheck, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { adminResponse } from "@/lib/admin-api";
-import { isMenuDestinationActive, isMenuItemActive, safeMenuDestination, type AdminMenuItem } from "@/lib/admin-menu";
+import { adminResponse, clearAdminSession } from "@/lib/admin-api";
+import type { AdminMenuItem } from "@/lib/admin-menu";
+import { adminBreadcrumbs } from "@/lib/admin-breadcrumbs";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { AdminSidebar } from "@/components/admin/admin-sidebar";
+import { AdminHeader } from "@/components/admin/admin-header";
+import { AdminFooter } from "@/components/admin/admin-footer";
+import { AccountProfile } from "@/components/admin/account-profile";
+import { AdminBreadcrumbContext } from "@/components/admin/page-header";
+import logoUrl from "@/assets/v2v-bandhan-logo.png";
 
-function MenuEntry({ item, nested = false, open, onToggle }: { item: AdminMenuItem; nested?: boolean; open: boolean; onToggle: () => void }) {
-  const location = useLocation();
-  const menuId = useId();
-  const to = safeMenuDestination(item.to);
-  const active = isMenuDestinationActive(item.to, location.pathname, location.search);
-  const groupActive = isMenuItemActive(item, location.pathname, location.search);
-  const Icon = item.icon === "dash" ? LayoutDashboard : item.icon === "stroke-user" ? Users : Database;
-
-  if (to) {
-    return <Link
-      to={to}
-      aria-current={active ? "page" : undefined}
-      data-testid={`admin-menu-${item.id}`}
-      className={cn(
-        "group flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-sidebar-ring",
-        nested
-          ? "min-h-10 py-2 text-[13px] text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
-          : "hover:bg-sidebar-accent hover:text-foreground",
-        active && (nested
-          ? "bg-primary/10 font-semibold text-primary hover:bg-primary/15 hover:text-primary"
-          : "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 hover:text-primary-foreground"),
-      )}
-    >
-      <Icon className={cn("shrink-0", nested ? "h-3.5 w-3.5" : "h-4 w-4")} />
-      <span className="min-w-0 flex-1 break-words">{item.label}</span>
-      {active && nested && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />}
-    </Link>;
-  }
-
-  if (!item.children.length) {
-    return <div className="rounded-xl px-3 py-2.5 text-sm font-semibold text-muted-foreground">
-      {item.label}
-      <span className="mt-0.5 block text-xs font-normal">This page is not available in this app.</span>
-    </div>;
-  }
-
-  return <div className={cn("rounded-xl", groupActive && !nested && "bg-primary/[0.04]")}>
-    <button
-      type="button"
-      aria-expanded={open}
-      aria-controls={menuId}
-      data-testid={`admin-menu-${item.id}`}
-      onClick={onToggle}
-      className={cn(
-        "flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring",
-        groupActive ? "text-primary" : "text-foreground",
-      )}
-    >
-      <span className="min-w-0 flex-1 break-words">{item.label}</span>
-      <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200", open && "rotate-180")} aria-hidden="true" />
-    </button>
-    {open && <div id={menuId} className="ml-3 space-y-0.5 border-l border-primary/15 py-1 pl-2.5">
-      <MenuEntries items={item.children} nested />
-    </div>}
-  </div>;
-}
-
-function MenuEntries({ items, nested = false }: { items: AdminMenuItem[]; nested?: boolean }) {
-  const location = useLocation();
-  const activeGroupId = items.find(item => item.children.length > 0 && isMenuItemActive(item, location.pathname, location.search))?.id ?? null;
-  const [openId, setOpenId] = useState<number | null>(activeGroupId);
-
-  useEffect(() => {
-    if (activeGroupId !== null) setOpenId(activeGroupId);
-  }, [activeGroupId]);
-
-  return <>{items.map(item => <MenuEntry
-    key={item.id}
-    item={item}
-    nested={nested}
-    open={openId === item.id}
-    onToggle={() => setOpenId(current => current === item.id ? null : item.id)}
-  />)}</>;
-}
-
-function AdminLayout() {
+export default function AdminLayout() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [collapsed, setCollapsed] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [mobile, setMobile] = useState(() => window.innerWidth < 1024);
+  const drawer = useRef<HTMLDialogElement>(null);
   const menu = useQuery({ queryKey: ["admin-menu"], queryFn: async () => {
     const result = await adminResponse<AdminMenuItem[]>("/admin/menu");
     if (!Array.isArray(result.data)) throw new Error("The menu service returned an unsupported response.");
     return result.data;
   }, retry: false, staleTime: 0 });
-  const navigation = <>
-    <div className="mb-3 flex items-center justify-between px-3">
-      <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Admin</span>
-      <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Refresh menu" disabled={menu.isFetching} onClick={() => menu.refetch()}><RefreshCw className="h-4 w-4" /></Button>
+  useEffect(() => { drawer.current?.close(); setDrawerOpen(false); }, [location.pathname, location.search]);
+  useEffect(() => {
+    const closeOnDesktop = () => { setMobile(window.innerWidth < 1024); if (window.innerWidth >= 1024) { drawer.current?.close(); setDrawerOpen(false); } };
+    window.addEventListener("resize", closeOnDesktop);
+    return () => window.removeEventListener("resize", closeOnDesktop);
+  }, []);
+  const logout = () => { clearAdminSession(); navigate("/admin/login", { replace: true }); };
+  const toggle = () => {
+    if (window.innerWidth >= 1024) setCollapsed(current => !current);
+    else if (drawer.current?.open) { drawer.current.close(); setDrawerOpen(false); }
+    else { drawer.current?.showModal(); setDrawerOpen(true); }
+  };
+  const sidebarProps = { items: menu.data ?? [], pending: menu.isPending, error: menu.isError, refreshing: menu.isFetching, onRefresh: () => { void menu.refetch(); }, onExpand: () => setCollapsed(false) };
+  const brand = (mini = false) => <Link to="/admin" className={cn("flex h-[72px] shrink-0 items-center gap-3 border-b border-border px-5", mini && "justify-center px-2")} aria-label="V2V Bandhan dashboard">
+    <img src={logoUrl} alt="" className="h-10 w-10 shrink-0 object-contain"/>
+    {!mini && <span><span className="block text-sm font-semibold">V2V Bandhan</span><span className="mt-0.5 block text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Admin workspace</span></span>}
+  </Link>;
+  return <div className="admin-theme min-h-screen bg-background text-foreground">
+    <aside id="admin-sidebar" data-testid="desktop-sidebar" data-collapsed={collapsed} className={cn("fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-border bg-card transition-[width] duration-200 lg:flex", collapsed ? "w-20" : "w-64")}>
+      {brand(collapsed)}
+      <AdminSidebar {...sidebarProps} collapsed={collapsed}/>
+      <div className="flex items-center gap-2 border-t border-border p-5 text-xs text-muted-foreground"><ShieldCheck className="h-4 w-4 shrink-0"/>{!collapsed && <span>Secure admin workspace</span>}</div>
+    </aside>
+    <div className={cn("flex min-h-screen min-w-0 flex-col transition-[margin] duration-200", collapsed ? "lg:ml-20" : "lg:ml-64")}>
+      <AdminHeader onToggle={toggle} expanded={mobile ? drawerOpen : !collapsed} controls={mobile ? "admin-mobile-sidebar" : "admin-sidebar"} onLogout={logout} onProfile={() => setProfileOpen(true)} items={menu.data ?? []}/>
+      <main id="admin-content" className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">
+        <AdminBreadcrumbContext.Provider value={adminBreadcrumbs(menu.data ?? [], location.pathname, location.search)}><Outlet/></AdminBreadcrumbContext.Provider>
+      </main>
+      <AdminFooter/>
     </div>
-    {menu.isPending ? <p role="status" className="px-3 text-sm">Loading menu…</p> : menu.isError ? <div role="alert" className="space-y-3 px-3 text-sm"><p>Admin menu could not be loaded. Check that the updated menu API is deployed.</p><Button variant="outline" size="sm" onClick={() => menu.refetch()}>Retry menu</Button></div> : !menu.data?.length ? <p className="px-3 text-sm text-muted-foreground">No menu entries are assigned to your account.</p> : <div className="space-y-1.5"><MenuEntries items={menu.data} /></div>}
-  </>;
-  const logout = () => { sessionStorage.removeItem("v2v_admin_token"); sessionStorage.removeItem("v2v_admin_user"); navigate("/admin/login", { replace: true }); };
-  return (
-    <div className="min-h-screen bg-muted/30">
-      <div className="grid min-h-screen lg:grid-cols-[260px_1fr]">
-        <aside className="hidden border-r border-border bg-sidebar p-5 text-sidebar-foreground lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
-          <Link to="/" className="mb-6 flex items-center gap-2">
-            <ChevronLeft className="h-4 w-4" />
-            <span className="font-display font-bold">V2V Bandhan</span>
-          </Link>
-          <nav aria-label="Admin navigation" className="min-h-0 flex-1 overflow-y-auto pr-1">{navigation}</nav>
-        </aside>
-        <div className="min-w-0 p-6 md:p-10">
-          <div className="mb-6 flex items-center justify-between gap-4">
-            <Link to="/" className="text-sm font-semibold text-primary lg:invisible">V2V Bandhan</Link>
-            <Button onClick={logout} variant="outline"><LogOut className="h-4 w-4"/> Logout</Button>
-          </div>
-          <nav aria-label="Admin navigation" className="mb-6 max-h-[70vh] overflow-y-auto rounded-xl border border-border bg-sidebar p-3 lg:hidden">{navigation}</nav>
-          <Outlet />
-        </div>
-      </div>
-    </div>
-  );
+    <dialog id="admin-mobile-sidebar" ref={drawer} aria-label="Admin menu" onCancel={() => setDrawerOpen(false)} onClose={() => setDrawerOpen(false)} onClick={event => { if (event.target === event.currentTarget) { drawer.current?.close(); setDrawerOpen(false); } }} className="admin-theme fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-none w-80 max-w-[85vw] border-0 bg-card p-0 text-foreground shadow-xl backdrop:bg-black/40">
+      <div className="flex h-full flex-col"><div className="flex items-center border-b border-border"><div className="min-w-0 flex-1">{brand()}</div><Button variant="ghost" size="icon" className="mr-2" aria-label="Close sidebar" onClick={() => { drawer.current?.close(); setDrawerOpen(false); }}><X/></Button></div><AdminSidebar {...sidebarProps}/></div>
+    </dialog>
+    {profileOpen && <AccountProfile onClose={() => setProfileOpen(false)}/>}
+  </div>;
 }
-
-export default AdminLayout;

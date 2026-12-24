@@ -24,7 +24,7 @@ export default function AdminLogin() {
     } catch (err) { clearAdminSession(); Swal.fire({ icon: "error", title: "Login failed", text: err instanceof Error ? err.message : "Please check your credentials." }); }
     finally { setBusy(false); }
   }
-  return <main className="flex min-h-screen items-center justify-center bg-muted px-4 py-12">
+  return <main className="admin-theme flex min-h-screen items-center justify-center bg-background px-4 py-12">
     <section className="w-full max-w-md rounded-lg border border-border bg-card p-8 shadow-elegant">
       <Link to="/" className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="h-4 w-4"/> Back to website</Link>
       <img src={logoUrl} alt="V2V Bandhan" className="mx-auto mb-5 h-24 w-full object-contain" />

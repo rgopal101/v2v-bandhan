@@ -19,3 +19,5 @@
 - Public, member, and admin API clients share `src/lib/api-base.ts` so preview and production use the same configured service.
 
 - Treat `api.v2vbandhan.com/` as the current external Node API source for updates; leave `backend/` historical unless explicitly requested, so deployment changes target the owner-selected application.
+
+- All protected admin pages share the admin shell and scoped admin design tokens; preserve the public theme and keep menu data and account identity sourced from their existing authenticated API responses.

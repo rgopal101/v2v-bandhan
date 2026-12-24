@@ -56,3 +56,12 @@
 # Admin table design and pagination
 - [x] Apply Bootstrap-style tables across all 17 admin lists with a default of 10 entries per page.
 - [x] Verify pagination, search, form-only editing, and desktop/mobile rendering — 67 tests and isolated browser checks passed; live server verification requires website upload.
+
+# Consistent professional admin layout
+- [x] Establish an admin-only indigo design system and shared header, collapsible dynamic sidebar, mobile drawer, breadcrumbs, and footer.
+- [x] Migrate dashboard, listings, forms, and record views to the common presentation while preserving APIs and module logic.
+- [x] Verify all 26 menu destinations, sidebar controls, breadcrumbs, API-data presentation, ten-entry pagination, Flatpickr styling, and representative CRUD on isolated desktop/tablet/mobile checks.
+- [x] Confirm notification and password-change scope — owner chose separate work after the layout.
+- [ ] Define notifications and secure password-change requirements separately — awaits a follow-up scope decision, not part of this layout update.
+
+- [ ] Verify the new admin layout with the live account after website upload — requires owner deployment and authorized access.
