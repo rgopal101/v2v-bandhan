@@ -33,4 +33,5 @@
 - [x] Map every supplied admin menu link to its correct titled list or direct-open Add form using one consistent shared design.
 - [x] Apply validated list views for active/deleted users, primary/secondary menus, tag types, online registrations, local leads, and follow-ups.
 - [x] Verify every menu destination, form opening, list filtering, and desktop/mobile rendering without changing live records — 26 browser destinations, 16 API tests, and 42 website tests passed.
-- [ ] Deploy the updated API before the website and verify signed-in live list/form actions — requires the owner's upload and authorized account access.
+- [x] Save the add, edit, soft-delete, and permanent-delete API handlers directly in `api.v2vbandhan.com/` and verify them with isolated request tests.
+- [ ] Deploy the updated API before the website and verify signed-in live list/form actions — requires the owner's Plesk upload and authorized account access.
