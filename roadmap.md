@@ -47,3 +47,8 @@
 - [x] Make every canonical admin route reproduce its stored `tbl_menu.link` filename and query string under `/admin`.
 - [x] Redirect previous friendly admin URLs and verify all database-named pages in the browser — 27 API tests, 46 website tests, 26 direct URLs, and 26 legacy redirects passed.
 - [ ] Upload the updated menu API and website, including the Plesk fallback rule, then verify direct live URLs — requires the owner's deployment.
+
+# Extensionless admin links
+- [x] Correct every admin destination and menu API mapping to extensionless stored links, preserving permissions and compatibility redirects.
+- [x] Verify all menu destinations, old redirects, active menu groups, and regression tests — 29 API tests, 47 website tests, 26 direct pages, 26 friendly redirects, 26 PHP redirects, and menu highlighting/refresh passed using an isolated browser fixture.
+- [ ] Verify the deployed extensionless menu — requires the owner to upload the API and website and restart the API in Plesk.

@@ -11,8 +11,8 @@ mock.method(pool,'execute',async(sql,args)=>{
  if(sql.includes('FROM tbl_perm')) return [[{name:role,idtp:1,del:0}]];
  if(sql.includes('FROM tbl_menu WHERE')) return [[
   {id:5,name:'Manage Members',link:'#',idmenu:0,ord:1,icon:'stroke-user',del:0},
-  {id:29,name:'Members List',link:'members_list.php',idmenu:5,ord:1,icon:'',del:0},
-  {id:30,name:'Add Member',link:'add_member.php',idmenu:5,ord:2,icon:'',del:0}
+  {id:29,name:'Members List',link:'members_list',idmenu:5,ord:1,icon:'',del:0},
+  {id:30,name:'Add Member',link:'add_member',idmenu:5,ord:2,icon:'',del:0}
  ]];
  if(sql.includes('FROM tbl_menuperm')) {
   assert.deepEqual(args,[7]);
@@ -38,7 +38,7 @@ test('authenticated menu endpoint returns only assigned children and rechecks re
   const body=await response.json();assert.equal(body.status,true);
   assert.equal(body.data[0].label,'Manage Members');assert.equal(body.data[0].to,null);
   assert.deepEqual(body.data[0].children.map(c=>c.id),[29]);
-  assert.equal(body.data[0].children[0].to,'/admin/members_list.php');
+  assert.equal(body.data[0].children[0].to,'/admin/members_list');
   role='Employee';calls=[];
   const revoked=await fetch(url,{headers});assert.equal(revoked.status,403);
   assert.equal(calls.some(c=>c.sql.includes('FROM tbl_menu WHERE')),false);

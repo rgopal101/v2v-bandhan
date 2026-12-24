@@ -41,6 +41,14 @@ describe("App routing", () => {
     }
   });
 
+  it("registers compatibility redirects for every old PHP URL", () => {
+    for (const page of adminPages) {
+      const path = page.path.split("?")[0] + ".php";
+      const element = matchRoutes(routes, path)?.at(-1)?.route.element;
+      expect(isValidElement<{ destination: string }>(element) ? element.props.destination : undefined).toBe(page.path);
+    }
+  });
+
   it("redirects every previous friendly module URL to the database-named page", () => {
     for (const page of adminPages) {
       const route = matchRoutes(routes, page.legacyPath)?.at(-1)?.route;

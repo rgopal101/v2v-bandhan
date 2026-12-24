@@ -3,7 +3,7 @@ import { pageForLink } from './admin-pages.js';
 const restricted = new Set(['tbl_user','tbl_userlog','tbl_menu','tbl_menuperm','tbl_perm','tbl_login_user']);
 export function destination(link, role) {
  const raw=String(link||'').trim();
- if(raw==='dashboard.php' || raw==='/admin') return '/admin';
+ if(raw==='dashboard' || raw==='dashboard.php' || raw==='/admin') return '/admin';
  const page=pageForLink(raw);
  if(page) return restricted.has(page.table) && role !== 'master_admin' ? null : page.path;
  if(['/admin/profiles','/admin/memberships','/admin/stories','/admin/inquiries','/admin/data'].includes(raw)) return raw;

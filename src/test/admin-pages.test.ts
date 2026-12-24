@@ -3,13 +3,13 @@ import { adminPages, fieldLabel, getAdminPage, legacyAdminDestination } from "@/
 import { safeMenuDestination } from "@/lib/admin-menu";
 
 const storedLinks = [
-  "add_user.php", "user_list.php", "del_user_list.php", "login_history.php",
-  "p_menu.php", "menu_perm.php", "s_menu.php", "manage_tags.php", "tag_type.php",
-  "members_list.php", "add_member.php", "manage_country.php", "manage_state.php",
-  "manage_city.php", "add_membership_plan.php", "membership_list.php", "manage_page.php",
-  "pages_list.php", "add_blog.php", "leads_list.php", "add_testimonial.php",
-  "list_testimonial.php", "registration_list.php", "add_Interested.php",
-  "interested_list.php", "my_follow_up.php?id=51",
+  "add_user", "user_list", "del_user_list", "login_history",
+  "p_menu", "menu_perm", "s_menu", "manage_tags", "tag_type",
+  "members_list", "add_member", "manage_country", "manage_state",
+  "manage_city", "add_membership_plan", "membership_list", "manage_page",
+  "pages_list", "add_blog", "leads_list", "add_testimonial",
+  "list_testimonial", "registration_list", "add_Interested",
+  "interested_list", "my_follow_up?id=51",
 ];
 
 describe("dedicated menu modules", () => {
@@ -27,11 +27,11 @@ describe("dedicated menu modules", () => {
   });
 
   it("maps legacy table links to matching database-named pages and rejects mismatches", () => {
-    expect(safeMenuDestination("/admin/data?table=tbl_user&view=add-user")).toBe("/admin/add_user.php");
+    expect(safeMenuDestination("/admin/data?table=tbl_user&view=add-user")).toBe("/admin/add_user");
     expect(safeMenuDestination("/admin/data?table=tbl_user&view=primary-menu")).toBeNull();
     expect(safeMenuDestination("/admin/data?table=tbl_user&view=unknown")).toBeNull();
-    expect(safeMenuDestination("/admin/data?table=tbl_user")).toBe("/admin/user_list.php");
-    expect(legacyAdminDestination("tbl_profiles_follow", "follow-ups")).toBe("/admin/my_follow_up.php?id=51");
+    expect(safeMenuDestination("/admin/data?table=tbl_user")).toBe("/admin/user_list");
+    expect(legacyAdminDestination("tbl_profiles_follow", "follow-ups")).toBe("/admin/my_follow_up?id=51");
   });
 
   it("turns database field names into readable detail labels", () => {
