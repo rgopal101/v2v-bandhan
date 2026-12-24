@@ -295,6 +295,23 @@
 .admin-theme .bootstrap-table :is(th, td) {
   padding: 0.3125rem 0.75rem;
 }
+.admin-theme .bootstrap-table thead {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-bottom: 2px solid var(--primary);
+}
+.admin-theme .bootstrap-table thead th {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+  border-color: color-mix(in srgb, var(--primary-foreground) 20%, var(--primary));
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.admin-theme .admin-table-panel :is(button, input, form > div),
+.admin-theme .bootstrap-pagination button {
+  border-radius: 0;
+}
 .admin-theme .bootstrap-table td button {
   width: 2rem;
   height: 2rem;

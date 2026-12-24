@@ -39,7 +39,7 @@ export function AdminRecordList({ title, description, rows, columns, loading, er
   const lastEntry = rows.length ? Math.min(pagination.total, firstEntry + rows.length - 1) : 0;
   return <section className="min-w-0 space-y-5">
     <PageHeader title={title} description={description} actions={onAdd ? <Button type="button" onClick={onAdd}><Plus/>{addLabel}</Button> : undefined}/>
-    <div className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm md:p-5">
+    <div className="admin-table-panel space-y-4 border border-border bg-card p-4 shadow-sm md:p-5">
     <form onSubmit={onSearch} className="flex flex-wrap items-center gap-3">
       <div className="flex min-w-0 basis-full items-center gap-2 rounded-md border border-input px-3 sm:basis-40 sm:flex-1">
         <Search className="h-4 w-4 shrink-0 text-muted-foreground"/>
@@ -50,7 +50,7 @@ export function AdminRecordList({ title, description, rows, columns, loading, er
     </form>
     {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border-l-4 border-destructive bg-destructive/10 p-4"><p className="text-sm">{error}</p><Button variant="outline" onClick={onRefresh}>Retry</Button></div>}
     <p className="text-sm text-muted-foreground">{pagination.limit} entries per page</p>
-    <div className="relative min-w-0 overflow-x-auto rounded-md border border-border bg-card">
+    <div className="relative min-w-0 overflow-x-auto border border-border bg-card">
       {loading && <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center p-4"><AdminLoader label="Loading records…"/></div>}
       <table aria-label={title} aria-busy={loading} className="bootstrap-table w-full text-left text-sm">
         <thead><tr>{columns.map(column => <th scope="col" key={column.key} className="whitespace-nowrap px-4 py-3 font-semibold">{column.label}</th>)}<th scope="col" className="px-4 py-3">Actions</th></tr></thead>
