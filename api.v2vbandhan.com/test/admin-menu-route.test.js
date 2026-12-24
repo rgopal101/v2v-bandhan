@@ -38,7 +38,7 @@ test('authenticated menu endpoint returns only assigned children and rechecks re
   const body=await response.json();assert.equal(body.status,true);
   assert.equal(body.data[0].label,'Manage Members');assert.equal(body.data[0].to,null);
   assert.deepEqual(body.data[0].children.map(c=>c.id),[29]);
-  assert.equal(body.data[0].children[0].to,'/admin/data?table=tbl_profiles');
+  assert.equal(body.data[0].children[0].to,'/admin/data?table=tbl_profiles&view=members');
   role='Employee';calls=[];
   const revoked=await fetch(url,{headers});assert.equal(revoked.status,403);
   assert.equal(calls.some(c=>c.sql.includes('FROM tbl_menu WHERE')),false);

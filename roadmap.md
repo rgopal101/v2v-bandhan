@@ -28,3 +28,8 @@
 - [x] Validate admin roles against active position tags on login and each admin request.
 - [x] Test the current API endpoint and package its source for Plesk — 12 Node and 36 frontend tests passed.
 - [x] Verify the deployed menu with a live admin account — owner's live admin session shows the database-driven sidebar in the correct order and groups (2026-12-24).
+
+# Menu-specific admin lists and forms
+- [ ] Map every supplied admin menu link to its correct titled list or direct-open Add form using one consistent shared design.
+- [ ] Apply validated list views for active/deleted users, primary/secondary menus, tag types, online registrations, local leads, and follow-ups.
+- [ ] Verify every menu destination, form opening, list filtering, and desktop/mobile rendering without changing live records.
