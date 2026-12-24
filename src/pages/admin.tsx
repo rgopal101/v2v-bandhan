@@ -7,18 +7,13 @@ import { isMenuDestinationActive, isMenuItemActive, safeMenuDestination, type Ad
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
-function MenuEntry({ item, nested = false }: { item: AdminMenuItem; nested?: boolean }) {
+function MenuEntry({ item, nested = false, open, onToggle }: { item: AdminMenuItem; nested?: boolean; open: boolean; onToggle: () => void }) {
   const location = useLocation();
   const menuId = useId();
   const to = safeMenuDestination(item.to);
   const active = isMenuDestinationActive(item.to, location.pathname, location.search);
   const groupActive = isMenuItemActive(item, location.pathname, location.search);
-  const [open, setOpen] = useState(groupActive);
   const Icon = item.icon === "dash" ? LayoutDashboard : item.icon === "stroke-user" ? Users : Database;
-
-  useEffect(() => {
-    if (groupActive) setOpen(true);
-  }, [groupActive]);
 
   if (to) {
     return <Link
@@ -52,7 +47,7 @@ function MenuEntry({ item, nested = false }: { item: AdminMenuItem; nested?: boo
       type="button"
       aria-expanded={open}
       aria-controls={menuId}
-      onClick={() => setOpen(value => !value)}
+      onClick={onToggle}
       className={cn(
         "flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring",
         groupActive ? "text-primary" : "text-foreground",
@@ -62,13 +57,27 @@ function MenuEntry({ item, nested = false }: { item: AdminMenuItem; nested?: boo
       <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200", open && "rotate-180")} aria-hidden="true" />
     </button>
     {open && <div id={menuId} className="ml-3 space-y-0.5 border-l border-primary/15 py-1 pl-2.5">
-      {item.children.map(child => <MenuEntry key={child.id} item={child} nested />)}
+      <MenuEntries items={item.children} nested />
     </div>}
   </div>;
 }
 
-function MenuEntries({ items }: { items: AdminMenuItem[] }) {
-  return <>{items.map(item => <MenuEntry key={item.id} item={item} />)}</>;
+function MenuEntries({ items, nested = false }: { items: AdminMenuItem[]; nested?: boolean }) {
+  const location = useLocation();
+  const activeGroupId = items.find(item => item.children.length > 0 && isMenuItemActive(item, location.pathname, location.search))?.id ?? null;
+  const [openId, setOpenId] = useState<number | null>(activeGroupId);
+
+  useEffect(() => {
+    if (activeGroupId !== null) setOpenId(activeGroupId);
+  }, [activeGroupId]);
+
+  return <>{items.map(item => <MenuEntry
+    key={item.id}
+    item={item}
+    nested={nested}
+    open={openId === item.id}
+    onToggle={() => setOpenId(current => current === item.id ? null : item.id)}
+  />)}</>;
 }
 
 function AdminLayout() {
