@@ -40,9 +40,8 @@ export default function AdminLayout() {
     else { drawer.current?.showModal(); setDrawerOpen(true); }
   };
   const sidebarProps = { items: menu.data ?? [], pending: menu.isPending, error: menu.isError, refreshing: menu.isFetching, onRefresh: () => { void menu.refetch(); }, onExpand: () => setCollapsed(false) };
-  const brand = (mini = false) => <Link to="/admin" className={cn("flex h-[72px] shrink-0 items-center gap-3 border-b border-border px-5", mini && "justify-center px-2")} aria-label="V2V Bandhan dashboard">
-    <img src={logoUrl} alt="" className="h-10 w-10 shrink-0 object-contain"/>
-    {!mini && <span><span className="block text-sm font-semibold">V2V Bandhan</span><span className="mt-0.5 block text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Admin workspace</span></span>}
+  const brand = (mini = false) => <Link to="/admin" className={cn("flex h-[72px] shrink-0 items-center justify-center border-b border-border px-5", mini && "px-2")} aria-label="V2V Bandhan dashboard">
+    <img src={logoUrl} alt="V2V Bandhan" className={cn("h-14 w-full object-contain", mini && "h-10")}/>
   </Link>;
   return <div className="admin-theme min-h-screen bg-background text-foreground">
     <aside id="admin-sidebar" data-testid="desktop-sidebar" data-collapsed={collapsed} className={cn("fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-border bg-card transition-[width] duration-200 lg:flex", collapsed ? "w-20" : "w-64")}>

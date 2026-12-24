@@ -4,6 +4,7 @@ import { ChevronDown, LogOut, PanelLeft, Search, UserRound } from "lucide-react"
 import { Button } from "@/components/ui/button";
 import { useAdminUser } from "@/components/admin-gate";
 import { safeMenuDestination, type AdminMenuItem } from "@/lib/admin-menu";
+import logoUrl from "@/assets/v2v-bandhan-logo.png";
 
 function flatMenu(items: AdminMenuItem[]): AdminMenuItem[] {
   return items.flatMap(item => [item, ...flatMenu(item.children)]).filter(item => safeMenuDestination(item.to));
@@ -20,7 +21,7 @@ export function AdminHeader({ onToggle, expanded, controls, onLogout, onProfile,
   return <header className="sticky top-0 z-30 flex h-[72px] shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 md:px-8">
     <div className="flex min-w-0 items-center gap-3">
       <Button type="button" variant="ghost" size="icon" aria-label="Toggle sidebar" aria-controls={controls} aria-expanded={expanded} onClick={onToggle}><PanelLeft className="h-5 w-5"/></Button>
-      <Link to="/admin" className="min-w-0"><span className="block truncate text-sm font-semibold">V2V Bandhan</span><span className="block text-[10px] font-medium uppercase tracking-widest text-muted-foreground">Administration</span></Link>
+      <Link to="/admin" className="min-w-0" aria-label="V2V Bandhan dashboard"><img src={logoUrl} alt="V2V Bandhan" className="h-12 w-32 object-contain"/></Link>
     </div>
     <div className="flex items-center gap-4">
       <div className="relative hidden md:block">
