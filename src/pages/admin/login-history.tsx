@@ -31,7 +31,7 @@ export default function AdminLoginHistoryPage() {
       description="Read-only staff session history; login records cannot be added, edited, or deleted here."
       columns={columns}
       rows={records.data?.data ?? []}
-      loading={records.isLoading}
+      loading={records.isFetching}
       error={records.error instanceof Error ? records.error.message : ""}
       search={search}
       onSearchChange={setSearch}

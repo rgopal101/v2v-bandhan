@@ -2,6 +2,7 @@ import type { FormEvent, ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Eye, Pencil, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/admin/page-header";
+import { AdminLoader } from "@/components/admin/admin-loader";
 
 export type AdminRecord = Record<string, unknown> & { id: string | number };
 export type AdminColumn = { key: string; label: string; render?: (row: AdminRecord) => ReactNode };
@@ -49,10 +50,11 @@ export function AdminRecordList({ title, description, rows, columns, loading, er
     </form>
     {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border-l-4 border-destructive bg-destructive/10 p-4"><p className="text-sm">{error}</p><Button variant="outline" onClick={onRefresh}>Retry</Button></div>}
     <p className="text-sm text-muted-foreground">{pagination.limit} entries per page</p>
-    <div className="min-w-0 overflow-x-auto rounded-md border border-border bg-card">
-      <table aria-label={title} className="bootstrap-table w-full text-left text-sm">
+    <div className="relative min-w-0 overflow-x-auto rounded-md border border-border bg-card">
+      {loading && <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center p-4"><AdminLoader label="Loading records…"/></div>}
+      <table aria-label={title} aria-busy={loading} className="bootstrap-table w-full text-left text-sm">
         <thead><tr>{columns.map(column => <th scope="col" key={column.key} className="whitespace-nowrap px-4 py-3 font-semibold">{column.label}</th>)}<th scope="col" className="px-4 py-3">Actions</th></tr></thead>
-        <tbody>{loading ? <tr><td colSpan={columns.length + 1} className="p-10 text-center text-muted-foreground">Loading records…</td></tr> : rows.length ? rows.map(row => <tr key={String(row.id)} className="border-t border-border">
+        <tbody>{loading ? Array.from({ length: pagination.limit }, (_, index) => <tr key={index} aria-hidden="true" className="h-[43px]">{Array.from({ length: columns.length + 1 }, (_, cell) => <td key={cell}><div className="h-3 w-2/3 rounded bg-muted"/></td>)}</tr>) : rows.length ? rows.map(row => <tr key={String(row.id)} className="border-t border-border">
           {columns.map(column => <td key={column.key} title={String(row[column.key] ?? "")} className="max-w-64 truncate px-4 py-3">{column.render ? column.render(row) : row[column.key] == null || row[column.key] === "" ? "—" : String(row[column.key])}</td>)}
           <td className="whitespace-nowrap px-4 py-3">
             <Button variant="ghost" size="icon" title="View record" aria-label={`View record ${row.id}`} onClick={() => onView(row)}><Eye/></Button>

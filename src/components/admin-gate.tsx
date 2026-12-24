@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { adminResponse, AdminApiError, getAdminToken } from "@/lib/admin-api";
 import { Button } from "@/components/ui/button";
+import { AdminLoader } from "@/components/admin/admin-loader";
 
 export type AdminUser = { id: number; full_name?: string; name?: string; email?: string; mobile?: string; emp_code?: string; role?: string };
 const AdminUserContext = createContext<AdminUser | null>(null);
@@ -28,7 +29,7 @@ export default function AdminGate({ children }: { children: ReactElement }) {
     return () => { cancelled = true; window.removeEventListener("admin-session-expired", expired); };
   }, [revision]);
   if (state === "denied") return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
-  if (state === "checking") return <main className="grid min-h-screen place-items-center bg-background text-muted-foreground">Checking your session…</main>;
+  if (state === "checking") return <main className="admin-theme grid min-h-screen place-items-center bg-background p-6"><AdminLoader label="Checking your session…"/></main>;
   if (state === "error") return <main className="grid min-h-screen place-items-center bg-background p-6"><div className="space-y-4"><p role="alert">{message}</p><Button onClick={() => setRevision(v => v + 1)}>Retry</Button></div></main>;
   return <AdminUserContext.Provider value={user}>{children}</AdminUserContext.Provider>;
 }

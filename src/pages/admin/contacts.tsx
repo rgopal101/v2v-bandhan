@@ -66,7 +66,7 @@ export default function AdminContactsPage() {
   </AdminForm> : undefined;
 
   return <>
-    <AdminRecordList title="Contact Inquiries" description="Review website enquiries and mark messages as read." columns={columns} rows={records.data?.data ?? []} loading={records.isLoading} error={records.error instanceof Error ? records.error.message : ""} search={search} onSearchChange={setSearch} onSearch={(event: FormEvent) => { event.preventDefault(); setPage(1); setAppliedSearch(search); }} onRefresh={() => { void records.refetch(); }} pagination={records.data?.pagination ?? { page, limit: DEFAULT_ADMIN_PAGE_SIZE, total: 0, pages: 1 }} onPageChange={setPage} onView={setViewing} onEdit={openEdit} onDelete={confirmDelete} editor={editor}/>
+    <AdminRecordList title="Contact Inquiries" description="Review website enquiries and mark messages as read." columns={columns} rows={records.data?.data ?? []} loading={records.isFetching} error={records.error instanceof Error ? records.error.message : ""} search={search} onSearchChange={setSearch} onSearch={(event: FormEvent) => { event.preventDefault(); setPage(1); setAppliedSearch(search); }} onRefresh={() => { void records.refetch(); }} pagination={records.data?.pagination ?? { page, limit: DEFAULT_ADMIN_PAGE_SIZE, total: 0, pages: 1 }} onPageChange={setPage} onView={setViewing} onEdit={openEdit} onDelete={confirmDelete} editor={editor}/>
     {viewing && <AdminRecordView title="Contact Inquiry" record={viewing} fields={detailFields} onClose={() => setViewing(null)}/>}
   </>;
 }

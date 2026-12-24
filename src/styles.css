@@ -281,6 +281,17 @@
 }
 
 /* Compact admin tables; leave public tables and other controls unchanged. */
+.admin-theme .admin-page-enter {
+  animation: admin-page-fade 120ms ease-out;
+}
+@keyframes admin-page-fade {
+  from { opacity: 0.75; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-theme .admin-page-enter { animation: none; }
+  .admin-theme :is(#admin-sidebar, #admin-sidebar + div) { transition: none; }
+}
 .admin-theme .bootstrap-table :is(th, td) {
   padding: 0.3125rem 0.75rem;
 }

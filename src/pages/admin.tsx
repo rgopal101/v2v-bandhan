@@ -1,7 +1,7 @@
 import { Link, Outlet, useNavigate, useLocation } from "react-router-dom";
-import { ShieldCheck, X } from "lucide-react";
+import { LoaderCircle, ShieldCheck, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useIsFetching, useQuery } from "@tanstack/react-query";
 import { adminResponse, clearAdminSession } from "@/lib/admin-api";
 import type { AdminMenuItem } from "@/lib/admin-menu";
 import { adminBreadcrumbs } from "@/lib/admin-breadcrumbs";
@@ -17,6 +17,7 @@ import logoUrl from "@/assets/v2v-bandhan-logo.png";
 export default function AdminLayout() {
   const navigate = useNavigate();
   const location = useLocation();
+  const fetching = useIsFetching({ predicate: query => String(query.queryKey[0]).startsWith("admin-") && query.queryKey[0] !== "admin-menu" });
   const [collapsed, setCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -51,8 +52,9 @@ export default function AdminLayout() {
     </aside>
     <div className={cn("flex min-h-screen min-w-0 flex-col transition-[margin] duration-200", collapsed ? "lg:ml-20" : "lg:ml-64")}>
       <AdminHeader onToggle={toggle} expanded={mobile ? drawerOpen : !collapsed} controls={mobile ? "admin-mobile-sidebar" : "admin-sidebar"} onLogout={logout} onProfile={() => setProfileOpen(true)} items={menu.data ?? []}/>
-      <main id="admin-content" className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">
-        <AdminBreadcrumbContext.Provider value={adminBreadcrumbs(menu.data ?? [], location.pathname, location.search)}><Outlet/></AdminBreadcrumbContext.Provider>
+      <main id="admin-content" className="relative min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">
+        {fetching > 0 && <div role="status" className="absolute right-4 top-0 flex items-center gap-2 rounded-b-lg border border-t-0 border-border bg-card px-3 py-1 text-xs text-primary md:right-8"><LoaderCircle aria-hidden="true" className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"/>Loading page…</div>}
+        <div key={location.pathname + location.search} className="admin-page-enter"><AdminBreadcrumbContext.Provider value={adminBreadcrumbs(menu.data ?? [], location.pathname, location.search)}><Outlet/></AdminBreadcrumbContext.Provider></div>
       </main>
       <AdminFooter/>
     </div>

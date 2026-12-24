@@ -86,7 +86,7 @@ export default function AdminOnlineLeadsPage({ mode = "list" }: { mode?: Mode })
   return <>
     <AdminRecordList
       title={'Online Leads List'} description={'Review pending website registrations and complete their follow-up.'} columns={columns}
-      rows={records.data?.data ?? []} loading={records.isLoading} error={records.error instanceof Error ? records.error.message : ""}
+      rows={records.data?.data ?? []} loading={records.isFetching} error={records.error instanceof Error ? records.error.message : ""}
       search={search} onSearchChange={setSearch} onSearch={(event: FormEvent) => { event.preventDefault(); setPage(1); setAppliedSearch(search); }}
       onRefresh={() => { void records.refetch(); }} pagination={records.data?.pagination ?? { page, limit: DEFAULT_ADMIN_PAGE_SIZE, total: 0, pages: 1 }}
       onPageChange={setPage} onView={setViewing} onEdit={openEdit}
