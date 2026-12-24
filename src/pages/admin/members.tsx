@@ -6,12 +6,13 @@ import { AdminField, AdminForm } from "@/components/admin/form-controls";
 import { AdminRecordList, DEFAULT_ADMIN_PAGE_SIZE } from "@/components/admin/record-list";
 import type { AdminColumn, AdminRecord } from "@/components/admin/record-list";
 import { AdminRecordView } from "@/components/admin/record-view";
-import { listMembers, createMember, updateMember, deleteMember } from "@/services/members";
+import { listMembers, createMember, updateMember, deleteMember, memberDropdowns, memberLocations } from "@/services/members";
+import type { MemberChoice } from "@/services/members";
 
 type Mode = "list" | "add";
 type FormState = Record<string, string>;
 
-const emptyForm: FormState = {"id_user": "", "first_name": "", "last_name": "", "date_of_birth": "", "gender": "", "profile_created_by": "Self", "email": "", "mobile_no": "", "marital_status": "", "mother_tongue": "", "religion": "", "caste": "", "country_living_in": "", "state_living_in": "", "city_living_in": "", "address": "", "about_profile": "", "profile_photo": "", "status": "Active", "featured": "0"};
+const emptyForm: FormState = {"id_user": "", "first_name": "", "last_name": "", "date_of_birth": "", "gender": "", "profile_created_by": "", "email": "", "mobile_no": "", "marital_status": "", "mother_tongue": "", "religion": "", "caste": "", "country_living_in": "", "state_living_in": "", "city_living_in": "", "address": "", "about_profile": "", "profile_photo": "", "status": "Active", "featured": "0"};
 const columns: AdminColumn[] = [{"key": "first_name", "label": "First name"}, {"key": "last_name", "label": "Last name"}, {"key": "email", "label": "Email"}, {"key": "mobile_no", "label": "Mobile"}, {"key": "status", "label": "Status"}, {"key": "featured", "label": "Featured"}];
 const detailFields: AdminColumn[] = [...columns, ...[{"key": "date_of_birth", "label": "Date of birth"}, {"key": "gender", "label": "Gender"}, {"key": "profile_created_by", "label": "Created by"}, {"key": "address", "label": "Address"}, {"key": "about_profile", "label": "About"}]];
 
@@ -26,6 +27,10 @@ export default function AdminMembersPage({ mode = "list" }: { mode?: Mode }) {
   const [viewing, setViewing] = useState<AdminRecord | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [formError, setFormError] = useState("");
+  const dropdowns = useQuery({ queryKey: ["admin-member-dropdowns"], queryFn: memberDropdowns, enabled: editorOpen, staleTime: 300000, retry: false });
+  const states = useQuery({ queryKey: ["admin-member-states", form.country_living_in], queryFn: () => memberLocations("state", form.country_living_in), enabled: editorOpen && !!form.country_living_in, staleTime: 300000, retry: false });
+  const cities = useQuery({ queryKey: ["admin-member-cities", form.state_living_in], queryFn: () => memberLocations("city", form.state_living_in), enabled: editorOpen && !!form.state_living_in, staleTime: 300000, retry: false });
+  const choices = (rows?: MemberChoice[]) => (rows ?? []).map(row => ({ value: String(row.id), label: row.name }));
 
   useEffect(() => {
     setPage(1); setSearch(""); setAppliedSearch(""); setEditing(null);
@@ -75,17 +80,18 @@ export default function AdminMembersPage({ mode = "list" }: { mode?: Mode }) {
       <AdminField label="First name" value={form.first_name} onChange={value => setField("first_name", value)} required/>
       <AdminField label="Last name" value={form.last_name} onChange={value => setField("last_name", value)}/>
       <AdminField label="Date of birth" value={form.date_of_birth} onChange={value => setField("date_of_birth", value)} type="date"/>
-      <AdminField label="Gender" value={form.gender} onChange={value => setField("gender", value)} options={["Male", "Female", "Other"]}/>
-      <AdminField label="Profile created by" value={form.profile_created_by} onChange={value => setField("profile_created_by", value)}/>
+      {(dropdowns.isError || states.isError || cities.isError) && <div role="alert" className="md:col-span-2 text-sm text-destructive">Could not load dropdown choices. Existing values are preserved. <button type="button" className="underline" onClick={() => { void dropdowns.refetch(); if (form.country_living_in) void states.refetch(); if (form.state_living_in) void cities.refetch(); }}>Retry choices</button></div>}
+      <AdminField label="Gender" value={form.gender} onChange={value => setField("gender", value)} options={choices(dropdowns.data?.gender)} disabled={dropdowns.isFetching} placeholder={dropdowns.isFetching ? "Loading choices…" : undefined}/>
+      <AdminField label="Profile created by" value={form.profile_created_by} onChange={value => setField("profile_created_by", value)} options={choices(dropdowns.data?.profile_created_by)} disabled={dropdowns.isFetching}/>
       <AdminField label="Email" value={form.email} onChange={value => setField("email", value)} type="email"/>
       <AdminField label="Mobile number" value={form.mobile_no} onChange={value => setField("mobile_no", value)}/>
-      <AdminField label="Marital status ID" value={form.marital_status} onChange={value => setField("marital_status", value)} type="number"/>
-      <AdminField label="Mother tongue ID" value={form.mother_tongue} onChange={value => setField("mother_tongue", value)} type="number"/>
-      <AdminField label="Religion ID" value={form.religion} onChange={value => setField("religion", value)} type="number"/>
-      <AdminField label="Caste ID" value={form.caste} onChange={value => setField("caste", value)} type="number"/>
-      <AdminField label="Country ID" value={form.country_living_in} onChange={value => setField("country_living_in", value)} type="number"/>
-      <AdminField label="State ID" value={form.state_living_in} onChange={value => setField("state_living_in", value)} type="number"/>
-      <AdminField label="City" value={form.city_living_in} onChange={value => setField("city_living_in", value)}/>
+      <AdminField label="Marital status" value={form.marital_status} onChange={value => setField("marital_status", value)} options={choices(dropdowns.data?.marital_status)} disabled={dropdowns.isFetching}/>
+      <AdminField label="Mother tongue" value={form.mother_tongue} onChange={value => setField("mother_tongue", value)} options={choices(dropdowns.data?.mother_tongue)} disabled={dropdowns.isFetching}/>
+      <AdminField label="Religion" value={form.religion} onChange={value => setField("religion", value)} options={choices(dropdowns.data?.religion)} disabled={dropdowns.isFetching}/>
+      <AdminField label="Caste" value={form.caste} onChange={value => setField("caste", value)} options={choices(dropdowns.data?.caste)} disabled={dropdowns.isFetching}/>
+      <AdminField label="Country" value={form.country_living_in} onChange={value => setForm(current => ({ ...current, country_living_in: value, state_living_in: "", city_living_in: "" }))} options={choices(dropdowns.data?.countries)} disabled={dropdowns.isFetching}/>
+      <AdminField label="State" value={form.state_living_in} onChange={value => setForm(current => ({ ...current, state_living_in: value, city_living_in: "" }))} options={choices(states.data)} disabled={!form.country_living_in || states.isFetching} placeholder={!form.country_living_in ? "Select country first" : states.isFetching ? "Loading states…" : undefined}/>
+      <AdminField label="City" value={form.city_living_in} onChange={value => setField("city_living_in", value)} options={choices(cities.data)} disabled={!form.state_living_in || cities.isFetching} placeholder={!form.state_living_in ? "Select state first" : cities.isFetching ? "Loading cities…" : undefined}/>
       <AdminField label="Address" value={form.address} onChange={value => setField("address", value)} type="textarea"/>
       <AdminField label="About profile" value={form.about_profile} onChange={value => setField("about_profile", value)} type="textarea"/>
       <AdminField label="Profile photo filename" value={form.profile_photo} onChange={value => setField("profile_photo", value)}/>
