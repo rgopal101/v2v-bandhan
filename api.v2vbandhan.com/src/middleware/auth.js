@@ -19,3 +19,7 @@ export async function adminOnly(req,res,next) {
  if(!req.user || !['admin','master_admin'].includes(req.user.role)) return fail(res,403,'Administrator access required');
  try {const user=await currentAdmin(req.user.id); if(!user || !['admin','master_admin'].includes(user.role)) return fail(res,403,'Administrator access required'); req.user=user; next();} catch(e){next(e);}
 }
+export function masterOnly(req,res,next) {
+ if(req.user?.role!=='master_admin') return fail(res,403,'Master administrator access required');
+ next();
+}

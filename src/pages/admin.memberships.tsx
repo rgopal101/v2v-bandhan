@@ -1,5 +1,5 @@
-import AdminData from "./admin.data";
+import { Navigate } from "react-router-dom";
 
-export default function AdminMemberships() {
-  return <AdminData fixedTable="tbl_membership" title="Membership Plans" />;
+export default function AdminMembershipsRedirect() {
+  return <Navigate to="/admin/membership-plans" replace/>;
 }

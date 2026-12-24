@@ -14,7 +14,7 @@ test('ordinary admins see only granted leaves; a child grant includes its group 
 });
 test('restricted account/menu pages remain hidden even with a menu grant',()=>{
  assert.deepEqual(buildMenu([row(1,'user_list.php')],[{uf:1,idpmenu:1}],'admin'),[]);
- assert.equal(destination('user_list.php','master_admin'),'/admin/data?table=tbl_user&view=users');
+ assert.equal(destination('user_list.php','master_admin'),'/admin/users');
 });
 test('unsafe and unsupported links never become navigable',()=>{
  for(const link of ['javascript:alert(1)','https://example.com','//example.com','unknown_page.php']) assert.equal(destination(link,'master_admin'),null);

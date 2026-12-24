@@ -1,5 +1,5 @@
-import AdminData from "./admin.data";
+import { Navigate } from "react-router-dom";
 
-export default function AdminProfiles() {
-  return <AdminData fixedTable="tbl_profiles" title="Manage Profiles" />;
+export default function AdminProfilesRedirect() {
+  return <Navigate to="/admin/members" replace/>;
 }

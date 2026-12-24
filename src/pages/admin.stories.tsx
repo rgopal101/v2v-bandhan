@@ -1,5 +1,5 @@
-import AdminData from "./admin.data";
+import { Navigate } from "react-router-dom";
 
-export default function AdminStories() {
-  return <AdminData fixedTable="tbl_testimonials" title="Success Stories" />;
+export default function AdminStoriesRedirect() {
+  return <Navigate to="/admin/testimonials" replace/>;
 }

@@ -5,7 +5,7 @@ export function destination(link, role) {
  const raw=String(link||'').trim();
  if(raw==='dashboard.php' || raw==='/admin') return '/admin';
  const page=pageForLink(raw);
- if(page) return restricted.has(page.table) && role !== 'master_admin' ? null : `/admin/data?table=${page.table}&view=${page.view}`;
+ if(page) return restricted.has(page.table) && role !== 'master_admin' ? null : page.path;
  if(['/admin/profiles','/admin/memberships','/admin/stories','/admin/inquiries','/admin/data'].includes(raw)) return raw;
  return null;
 }

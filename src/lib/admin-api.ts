@@ -10,7 +10,7 @@ export async function adminResponse<T = unknown>(path: string, options: RequestI
   if (token) headers.set("Authorization", `Bearer ${token}`);
   const response = await fetch(`${API_BASE}${path}`, {...options, headers});
   const result = await response.json().catch(() => null);
-  if (!response.ok || result?.status === false) {
+  if (!response.ok || result?.status === false || result?.success === false) {
     if (response.status === 401 && path !== "/auth/login") { clearAdminSession(); window.dispatchEvent(new Event("admin-session-expired")); }
     throw new AdminApiError(result?.message || `Request failed (${response.status})`, response.status);
   }

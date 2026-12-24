@@ -34,4 +34,11 @@
 - [x] Apply validated list views for active/deleted users, primary/secondary menus, tag types, online registrations, local leads, and follow-ups.
 - [x] Verify every menu destination, form opening, list filtering, and desktop/mobile rendering without changing live records — 26 browser destinations, 16 API tests, and 42 website tests passed.
 - [x] Save the add, edit, soft-delete, and permanent-delete API handlers directly in `api.v2vbandhan.com/` and verify them with isolated request tests.
-- [ ] Deploy the updated API before the website and verify signed-in live list/form actions — requires the owner's Plesk upload and authorized account access.
+- [x] Upload the menu-specific API before the website — owner confirmed the Plesk upload on 2026-12-24; signed-in live record actions were not independently verified.
+
+# Dedicated module pages and APIs
+- [x] Replace the shared column-generated admin editor with 16 menu-backed module pages, explicit forms, validation, and view actions, plus a dedicated Contact Inquiries page.
+- [x] Add separate frontend services and backend routes, controllers, and models for every existing admin module while keeping only the menu dynamic.
+- [x] Preserve role checks, filtered menu destinations, legacy redirects, and consistent `{ success, data, message }` JSON responses.
+- [x] Run focused API/frontend tests and browser checks — 27 API tests, 38 frontend tests, all 26 menu destinations, legacy redirects, mobile rendering, and representative add/edit/view/delete requests passed.
+- [ ] Upload the dedicated API and website changes to Plesk, restart the API, and verify signed-in live CRUD — requires the owner's deployment and authorized account access.

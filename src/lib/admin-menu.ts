@@ -1,25 +1,25 @@
-import { getAdminPage } from "@/lib/admin-pages";
+import { isAdminModulePath, legacyAdminDestination } from "@/lib/admin-pages";
 
 export type AdminMenuItem = { id: number; label: string; to: string | null; icon: string; children: AdminMenuItem[] };
 
 // Only registered admin destinations may be followed; database text is never HTML.
 export function safeMenuDestination(to: string | null) {
   if (!to) return null;
-  if (/^\/admin(?:\/(?:profiles|memberships|stories|inquiries))?$/.test(to)) return to;
-  if (to === "/admin/data") return to;
+  if (to === "/admin" || isAdminModulePath(to)) return to;
+  if (/^\/admin\/(?:profiles|memberships|stories|inquiries)$/.test(to)) return to;
+  if (to === "/admin/data") return "/admin/members";
   const match = to.match(/^\/admin\/data\?table=(tbl_[a-z_]+)(?:&view=([a-z-]+))?$/);
   if (!match) return null;
-  const [, table, view] = match;
-  return !view || getAdminPage(table, view) ? to : null;
+  return legacyAdminDestination(match[1], match[2] || "");
 }
 
-export function isMenuDestinationActive(to: string | null, pathname: string, search: string) {
+export function isMenuDestinationActive(to: string | null, pathname: string, search = "") {
   const destination = safeMenuDestination(to);
   if (!destination) return false;
   const queryIndex = destination.indexOf("?");
   const destinationPath = queryIndex === -1 ? destination : destination.slice(0, queryIndex);
   const destinationSearch = queryIndex === -1 ? "" : destination.slice(queryIndex);
-  return pathname === destinationPath && search === destinationSearch;
+  return pathname === destinationPath && (!destinationSearch || search === destinationSearch);
 }
 
 export function isMenuItemActive(item: AdminMenuItem, pathname: string, search: string): boolean {

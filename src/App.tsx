@@ -20,6 +20,7 @@ import ViewMembership from './pages/ViewMembership'
 import MyProfile from "./pages/myProfile";
 import AdminLogin from "./pages/admin.login";
 import AdminGate from "@/components/admin-gate";
+import { AdminModuleRoutes } from "@/routes/admin-routes";
 
 function NotFound() {
   return (
@@ -70,6 +71,7 @@ export default function App() {
         <Route path="memberships" element={<AdminMemberships />} />
         <Route path="stories" element={<AdminStories />} />
         <Route path="inquiries" element={<AdminInquiries />} />
+        {AdminModuleRoutes()}
         <Route path="data" element={<AdminData />} />
       </Route>
       <Route path="*" element={<NotFound />} />

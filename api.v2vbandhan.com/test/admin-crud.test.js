@@ -6,44 +6,16 @@ import { pool } from '../src/db.js';
 import admin from '../src/routes/admin.js';
 
 const calls = [];
-const columns = {
-  tbl_pages: [
-    { Field: 'id', Type: 'int', Null: 'NO', Key: 'PRI', Default: null, Extra: 'auto_increment' },
-    { Field: 'title', Type: 'varchar(255)', Null: 'NO', Key: '', Default: null, Extra: '' },
-    { Field: 'status', Type: 'tinyint', Null: 'YES', Key: '', Default: 1, Extra: '' },
-    { Field: 'added_by', Type: 'int', Null: 'YES', Key: '', Default: null, Extra: '' },
-    { Field: 'created_at', Type: 'timestamp', Null: 'YES', Key: '', Default: null, Extra: '' },
-  ],
-  tbl_user: [
-    { Field: 'id', Type: 'int', Null: 'NO', Key: 'PRI', Default: null, Extra: 'auto_increment' },
-    { Field: 'full_name', Type: 'varchar(100)', Null: 'YES', Key: '', Default: null, Extra: '' },
-    { Field: 'pass', Type: 'varchar(100)', Null: 'YES', Key: '', Default: null, Extra: '' },
-    { Field: 'added_on', Type: 'timestamp', Null: 'YES', Key: '', Default: null, Extra: '' },
-    { Field: 'del_status', Type: 'tinyint', Null: 'YES', Key: '', Default: 0, Extra: '' },
-  ],
-  tbl_country: [
-    { Field: 'id', Type: 'int', Null: 'NO', Key: 'PRI', Default: null, Extra: 'auto_increment' },
-    { Field: 'name', Type: 'varchar(100)', Null: 'YES', Key: '', Default: null, Extra: '' },
-    { Field: 'del', Type: 'tinyint', Null: 'YES', Key: '', Default: 0, Extra: '' },
-  ],
-  tbl_testimonials: [
-    { Field: 'id', Type: 'int', Null: 'NO', Key: 'PRI', Default: null, Extra: 'auto_increment' },
-    { Field: 'name', Type: 'varchar(100)', Null: 'YES', Key: '', Default: null, Extra: '' },
-  ],
-};
-
 mock.method(pool, 'execute', async (sql, args = []) => {
   calls.push({ sql, args });
-  if (sql.includes('FROM tbl_user') && sql.includes('WHERE id=?')) return [[{ id: 7, full_name: 'Test Admin' }]];
+  if (sql.startsWith('SELECT id,full_name,email,mobile,emp_code FROM tbl_user')) return [[{ id: 7, full_name: 'Test Admin' }]];
   if (sql.includes('FROM tbl_perm')) return [[{ name: 'Master Admin', idtp: 1, del: 0 }]];
-  if (sql.startsWith('SHOW COLUMNS FROM `')) {
-    const table = sql.slice('SHOW COLUMNS FROM `'.length, -1);
-    if (columns[table]) return [columns[table]];
-  }
-  if (sql.startsWith('INSERT INTO `tbl_pages`')) return [{ insertId: 11 }];
-  if (sql.startsWith('UPDATE `tbl_user` SET `full_name`=')) return [{ affectedRows: 1 }];
-  if (sql.startsWith('UPDATE `tbl_country` SET `del`=1')) return [{ affectedRows: 1 }];
-  if (sql.startsWith('DELETE FROM `tbl_testimonials`')) return [{ affectedRows: 1 }];
+  if (sql.startsWith('SELECT `id`,`full_name`') && sql.includes('WHERE id=?')) return [[{ id: 9, full_name: 'Existing User', del_status: 0 }]];
+  if (sql.startsWith('INSERT INTO tbl_pages')) return [{ insertId: 11 }];
+  if (sql.startsWith('INSERT INTO tbl_menu') || sql.startsWith('INSERT INTO tbl_tags') || sql.startsWith('INSERT INTO tbl_testimonials')) return [{ insertId: 12 }];
+  if (sql.startsWith('UPDATE tbl_user SET `full_name`=')) return [{ affectedRows: 1 }];
+  if (sql.startsWith('UPDATE tbl_country SET del=1')) return [{ affectedRows: 1 }];
+  if (sql.startsWith('DELETE FROM tbl_testimonials')) return [{ affectedRows: 1 }];
   throw new Error(`Unexpected query: ${sql}`);
 });
 
@@ -72,52 +44,102 @@ after(async () => {
   else process.env.JWT_SECRET = previousSecret;
 });
 
-test('add applies validated page defaults and server-owned fields', async () => {
+test('website-page add applies validated defaults and ignores client-owned fields', async () => {
   calls.length = 0;
-  const response = await fetch(`${base}/tables/tbl_pages?view=add-page`, {
+  const response = await fetch(`${base}/website-pages`, {
     method: 'POST', headers,
-    body: JSON.stringify({ title: 'About V2V Bandhan', status: 0, added_by: 999, created_at: 'not-client-owned' }),
+    body: JSON.stringify({ page_title: 'About V2V Bandhan', page_slug: 'about-v2v-bandhan', added_on: 'not-client-owned' }),
   });
   assert.equal(response.status, 200);
-  assert.equal((await response.json()).data.id, 11);
-  const insert = calls.find(call => call.sql.startsWith('INSERT INTO `tbl_pages`'));
+  const body = await response.json();
+  assert.equal(body.success, true);
+  assert.equal(body.data.id, 11);
+  const insert = calls.find(call => call.sql.startsWith('INSERT INTO tbl_pages'));
   assert.ok(insert);
-  assert.equal(insert.sql, 'INSERT INTO `tbl_pages` (`title`,`status`,`added_by`) VALUES (?,?,?)');
-  assert.deepEqual(insert.args, ['About V2V Bandhan', 1, 7]);
+  assert.equal(insert.sql, 'INSERT INTO tbl_pages (`page_title`,`page_slug`,`status`) VALUES (?,?,?)');
+  assert.deepEqual(insert.args, ['About V2V Bandhan', 'about-v2v-bandhan', 1]);
 });
 
-test('edit updates allowed fields only and targets the selected record', async () => {
+test('user edit updates allowed fields only and targets the active record', async () => {
   calls.length = 0;
-  const response = await fetch(`${base}/tables/tbl_user/9?view=users`, {
+  const response = await fetch(`${base}/users/9`, {
     method: 'PUT', headers,
     body: JSON.stringify({ full_name: 'Updated User', pass: 'client-cannot-set-this', added_on: 'not-client-owned' }),
   });
   assert.equal(response.status, 200);
   assert.equal((await response.json()).data.affectedRows, 1);
-  const update = calls.find(call => call.sql.startsWith('UPDATE `tbl_user` SET'));
+  const update = calls.find(call => call.sql.startsWith('UPDATE tbl_user SET'));
   assert.ok(update);
-  assert.equal(update.sql, 'UPDATE `tbl_user` SET `full_name`=? WHERE `id`=?');
+  assert.equal(update.sql, 'UPDATE tbl_user SET `full_name`=? WHERE id=? AND `del_status`=0');
   assert.deepEqual(update.args, ['Updated User', '9']);
 });
 
-test('delete marks records deleted when the table has a deletion flag', async () => {
+test('country delete marks records deleted through its dedicated endpoint', async () => {
   calls.length = 0;
-  const response = await fetch(`${base}/tables/tbl_country/4?view=countries`, { method: 'DELETE', headers });
+  const response = await fetch(`${base}/countries/4`, { method: 'DELETE', headers });
   assert.equal(response.status, 200);
-  assert.equal((await response.json()).message, 'Record moved to deleted');
-  const deletion = calls.find(call => call.sql.startsWith('UPDATE `tbl_country`'));
+  assert.equal((await response.json()).message, 'Country moved to deleted');
+  const deletion = calls.find(call => call.sql.startsWith('UPDATE tbl_country'));
   assert.ok(deletion);
-  assert.equal(deletion.sql, 'UPDATE `tbl_country` SET `del`=1 WHERE `id`=?');
+  assert.equal(deletion.sql, 'UPDATE tbl_country SET del=1 WHERE id=? AND `del`=0');
   assert.deepEqual(deletion.args, ['4']);
 });
 
-test('delete permanently removes records only when no deletion flag exists', async () => {
+test('testimonial delete permanently removes records through its own endpoint', async () => {
   calls.length = 0;
-  const response = await fetch(`${base}/tables/tbl_testimonials/6?view=testimonials`, { method: 'DELETE', headers });
+  const response = await fetch(`${base}/testimonials/6`, { method: 'DELETE', headers });
   assert.equal(response.status, 200);
-  assert.equal((await response.json()).message, 'Record deleted');
-  const deletion = calls.find(call => call.sql.startsWith('DELETE FROM `tbl_testimonials`'));
+  assert.equal((await response.json()).message, 'Testimonial deleted');
+  const deletion = calls.find(call => call.sql.startsWith('DELETE FROM tbl_testimonials'));
   assert.ok(deletion);
-  assert.equal(deletion.sql, 'DELETE FROM `tbl_testimonials` WHERE `id`=?');
+  assert.equal(deletion.sql, 'DELETE FROM tbl_testimonials WHERE id=?');
   assert.deepEqual(deletion.args, ['6']);
+});
+
+test('secondary-menu creation preserves its parent, order, and icon', async () => {
+  calls.length = 0;
+  const response = await fetch(`${base}/menus?type=secondary`, {
+    method: 'POST', headers,
+    body: JSON.stringify({ name: 'Reports', link: 'reports.php', idmenu: 5, ord: 7, icon: 'chart' }),
+  });
+  assert.equal(response.status, 200);
+  const insert = calls.find(call => call.sql.startsWith('INSERT INTO tbl_menu'));
+  assert.ok(insert);
+  assert.deepEqual(insert.args, ['Reports', 'reports.php', 5, 7, 'chart', 0, 7]);
+});
+
+test('primary-menu creation always owns the root parent value', async () => {
+  calls.length = 0;
+  const response = await fetch(`${base}/menus?type=primary`, {
+    method: 'POST', headers,
+    body: JSON.stringify({ name: 'Reports', link: '#', idmenu: 99, ord: 2, icon: 'chart' }),
+  });
+  assert.equal(response.status, 200);
+  const insert = calls.find(call => call.sql.startsWith('INSERT INTO tbl_menu'));
+  assert.ok(insert);
+  assert.deepEqual(insert.args, ['Reports', '#', 0, 2, 'chart', 0, 7]);
+});
+
+test('tag-type creation fixes the type while preserving category and order', async () => {
+  calls.length = 0;
+  const response = await fetch(`${base}/tags?type=tag-type`, {
+    method: 'POST', headers,
+    body: JSON.stringify({ name: 'Manager', idtp: 99, idc: 2, ord: 3 }),
+  });
+  assert.equal(response.status, 200);
+  const insert = calls.find(call => call.sql.startsWith('INSERT INTO tbl_tags'));
+  assert.ok(insert);
+  assert.deepEqual(insert.args, ['Manager', 1, 2, 3, 0, 7]);
+});
+
+test('testimonial creation preserves the submitted rating', async () => {
+  calls.length = 0;
+  const response = await fetch(`${base}/testimonials`, {
+    method: 'POST', headers,
+    body: JSON.stringify({ title: 'Happy couple', rating: 4 }),
+  });
+  assert.equal(response.status, 200);
+  const insert = calls.find(call => call.sql.startsWith('INSERT INTO tbl_testimonials'));
+  assert.ok(insert);
+  assert.deepEqual(insert.args, ['Happy couple', 4]);
 });
