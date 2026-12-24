@@ -31,6 +31,14 @@ async function choose(label: string, name: string) {
 }
 
 describe("member dropdown choices", () => {
+  it("does not ask for a generated record ID or User ID on Add Member", () => {
+    const client = setup();
+    expect(screen.queryByRole("spinbutton", {name:/^User ID$/})).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/^User ID/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/^ID\s*\*/)).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", {name:/^First name$/})).toBeVisible();
+    client.clear();
+  });
   it("searches named public choices and retains selection", async () => {
     const client = setup();
     fireEvent.click(screen.getByRole("tab", {name:"Religion & Community"}));

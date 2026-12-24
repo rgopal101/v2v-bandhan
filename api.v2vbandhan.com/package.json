@@ -8,6 +8,7 @@
     "dev": "nodemon src/server.js",
     "test": "node --test test/*.test.js",
     "setup:members": "node scripts/setup-member-details.js",
+    "setup:member-table": "node scripts/setup-member-table.js",
     "setup:gallery": "node scripts/setup-member-gallery.js"
   },
   "dependencies": {

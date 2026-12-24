@@ -28,8 +28,8 @@ function whereFor(variant, userId, search = '') {
 export async function list({ variant, userId, search = '', limit = 25, offset = 0 }) {
   const where = whereFor(variant, userId, search.trim());
   const [count, rows] = await Promise.all([
-    query(`SELECT COUNT(*) total FROM tbl_profiles${where.sql}`, where.params),
-    query(`SELECT ${SELECT_COLUMNS} FROM tbl_profiles${where.sql} ORDER BY id DESC LIMIT ${limit} OFFSET ${offset}`, where.params),
+    query(`SELECT COUNT(*) total FROM tbl_member${where.sql}`, where.params),
+    query(`SELECT ${SELECT_COLUMNS} FROM tbl_member${where.sql} ORDER BY id DESC LIMIT ${limit} OFFSET ${offset}`, where.params),
   ]);
   if(rows.length) {
     const main=await query(`SELECT * FROM tbl_member_gallery WHERE is_featured=1 AND member_id IN (${rows.map(()=>'?').join(',')})`,rows.map(row=>row.id));
@@ -41,25 +41,26 @@ export async function list({ variant, userId, search = '', limit = 25, offset = 
 export async function getById(id, variant, userId) {
   const current = scope(variant, userId);
   const where = current.sql ? ` WHERE id=? AND ${current.sql}` : ' WHERE id=?';
-  const rows = await query(`SELECT ${SELECT_COLUMNS} FROM tbl_profiles${where} LIMIT 1`, [id, ...current.params]);
+  const rows = await query(`SELECT ${SELECT_COLUMNS} FROM tbl_member${where} LIMIT 1`, [id, ...current.params]);
   return rows[0] || null;
 }
 
 export async function create(data, details) {
-  const values = pick(data, CREATE_FIELDS);
+  const values = pick({ ...data, id_user: 0 }, CREATE_FIELDS);
   const fields = Object.keys(values);
   if (!fields.length) return { id: null };
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
-    const [result] = await conn.execute(`INSERT INTO tbl_profiles (${fields.map(field => `\`${field}\``).join(',')}) VALUES (${fields.map(() => '?').join(',')})`, Object.values(values));
+    const [result] = await conn.execute(`INSERT INTO tbl_member (${fields.map(field => `\`${field}\``).join(',')}) VALUES (${fields.map(() => '?').join(',')})`, Object.values(values));
     if (details) await saveDetails(conn, result.insertId, details);
     await conn.commit(); return { id: result.insertId };
   } catch(error) { await conn.rollback(); throw error; } finally { conn.release(); }
 }
 
 export async function update(id, data, variant, userId, details) {
-  const values = pick(data, WRITABLE);
+  const { id_user: _accountLink, ...profile } = data;
+  const values = pick(profile, WRITABLE);
   const fields = Object.keys(values);
   if (!fields.length && !details) return { affectedRows: 0 };
   const current = scope(variant, userId);
@@ -67,9 +68,9 @@ export async function update(id, data, variant, userId, details) {
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
-    const [owned] = await conn.execute('SELECT id FROM tbl_profiles WHERE id=? AND del=0 FOR UPDATE', [id]);
+    const [owned] = await conn.execute('SELECT id FROM tbl_member WHERE id=? AND del=0 FOR UPDATE', [id]);
     if (!owned.length) { await conn.rollback(); return { affectedRows: 0 }; }
-    if(fields.length) await conn.execute(`UPDATE tbl_profiles SET ${fields.map(field => `\`${field}\`=?`).join(',')}${where}`, [...Object.values(values), id, ...current.params]);
+    if(fields.length) await conn.execute(`UPDATE tbl_member SET ${fields.map(field => `\`${field}\`=?`).join(',')}${where}`, [...Object.values(values), id, ...current.params]);
     if(details) await saveDetails(conn,id,details);
     await conn.commit(); return { affectedRows: 1 };
   } catch(error) {await conn.rollback(); throw error;} finally {conn.release();}
@@ -78,7 +79,7 @@ export async function update(id, data, variant, userId, details) {
 export async function remove(id, variant, userId) {
   const current = scope(variant, userId);
   const where = current.sql ? ` WHERE id=? AND ${current.sql}` : ' WHERE id=?';
-  const [result] = await pool.execute(`UPDATE tbl_profiles SET del=1${where}`, [id, ...current.params]);
+  const [result] = await pool.execute(`UPDATE tbl_member SET del=1${where}`, [id, ...current.params]);
   return { affectedRows: result.affectedRows };
 }
 

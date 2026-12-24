@@ -19,8 +19,8 @@ export const adminPages: AdminPageDefinition[] = [
   { table: "tbl_menu", view: "secondary-menu", title: "Secondary Menu", path: "/admin/s_menu", legacyPath: "/admin/menus/secondary", module: "menus" },
   { table: "tbl_tags", view: "tags", title: "Manage Tags", path: "/admin/manage_tags", legacyPath: "/admin/tags", module: "tags" },
   { table: "tbl_tags", view: "tag-types", title: "Tag Type", path: "/admin/tag_type", legacyPath: "/admin/tag-types", module: "tags" },
-  { table: "tbl_profiles", view: "members", title: "Members List", path: "/admin/members_list", legacyPath: "/admin/members", module: "members" },
-  { table: "tbl_profiles", view: "add-member", title: "Add Member", path: "/admin/add_member", legacyPath: "/admin/members/add", module: "members", mode: "add" },
+  { table: "tbl_member", view: "members", title: "Members List", path: "/admin/members_list", legacyPath: "/admin/members", module: "members" },
+  { table: "tbl_member", view: "add-member", title: "Add Member", path: "/admin/add_member", legacyPath: "/admin/members/add", module: "members", mode: "add" },
   { table: "tbl_country", view: "countries", title: "Manage Country", path: "/admin/manage_country", legacyPath: "/admin/locations/countries", module: "countries" },
   { table: "tbl_state", view: "states", title: "Manage State", path: "/admin/manage_state", legacyPath: "/admin/locations/states", module: "states" },
   { table: "tbl_city", view: "cities", title: "Manage City", path: "/admin/manage_city", legacyPath: "/admin/locations/cities", module: "cities" },
@@ -44,6 +44,7 @@ const tableDefaults: Record<string, string> = {
   tbl_menu: "/admin/p_menu",
   tbl_menuperm: "/admin/menu_perm",
   tbl_tags: "/admin/manage_tags",
+  tbl_member: "/admin/members_list",
   tbl_profiles: "/admin/members_list",
   tbl_country: "/admin/manage_country",
   tbl_state: "/admin/manage_state",
@@ -76,7 +77,7 @@ export function isAdminModulePath(path: string) {
 }
 
 export function getAdminPage(table: string, view: string) {
-  return adminPages.find(page => page.table === table && page.view === view) ?? null;
+  return adminPages.find(page => page.table === (table === "tbl_profiles" ? "tbl_member" : table) && page.view === view) ?? null;
 }
 
 export function legacyAdminDestination(table: string, view = "") {

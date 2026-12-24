@@ -18,7 +18,7 @@ async function execute(sql,args=[]){
  if(sql.startsWith('SELECT id,full_name'))return[[{id:7,full_name:'Admin'}]];
  if(sql.includes('FROM tbl_perm'))return[[{name:'Master Admin',idtp:1,del:0}]];
  if(sql.startsWith('SELECT id,profile_photo'))return[[{id:12,photo_privacy:visibility,status:'Active',del:0}]];
- if(sql.startsWith('SELECT id FROM tbl_profiles'))return Number(args[0])===12?[[{id:12}]]:[[]];
+ if(sql.startsWith('SELECT id FROM tbl_member WHERE'))return Number(args[0])===12?[[{id:12}]]:[[]];
  if(sql.startsWith('SELECT COUNT(*)'))return[[{total:images.length,last_order:images.length?Math.max(...images.map(i=>i.display_order)):-1,has_main:images.some(i=>i.is_featured)?1:0}]];
  if(sql.startsWith('SELECT image_path'))return[images.filter(i=>i.is_featured)];
  if(sql.startsWith('SELECT g.filename'))return[images.filter(i=>i.filename===args[1])];

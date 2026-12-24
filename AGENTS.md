@@ -24,3 +24,5 @@
 
 - Member extension tables have dedicated read routes/controllers/models; all related writes use the member create/update transaction to prevent partial profiles, while existing profile columns and unrelated modules remain unchanged.
 - Member gallery files live outside the public web root in the existing external API; serve private images only through authenticated admin handlers and synchronize the main profile path in member-locked transactions to preserve privacy and a single main image.
+
+- Member records and gallery ownership use `tbl_member.id`; related tables keep their existing `profile_id` columns with verified foreign-key rebinding, so generated member IDs never become account IDs or silently attach another profile’s details.

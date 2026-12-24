@@ -18,7 +18,7 @@ import type { MemberChoice } from "@/services/members";
 type Mode = "list" | "add";
 type FormState = Record<string, string>;
 
-const emptyForm: FormState = {"id_user": "", "highest_education": "", "employed_in": "", "occupation": "", "annual_income": "", "first_name": "", "last_name": "", "date_of_birth": "", "gender": "", "profile_created_by": "", "email": "", "mobile_no": "", "marital_status": "", "mother_tongue": "", "religion": "", "caste": "", "country_living_in": "", "state_living_in": "", "city_living_in": "", "address": "", "about_profile": "", "profile_photo": "", "status": "Active", "featured": "0"};
+const emptyForm: FormState = {"highest_education": "", "employed_in": "", "occupation": "", "annual_income": "", "first_name": "", "last_name": "", "date_of_birth": "", "gender": "", "profile_created_by": "", "email": "", "mobile_no": "", "marital_status": "", "mother_tongue": "", "religion": "", "caste": "", "country_living_in": "", "state_living_in": "", "city_living_in": "", "address": "", "about_profile": "", "profile_photo": "", "status": "Active", "featured": "0"};
 const columns: AdminColumn[] = [{key:"main_image",label:"Photo",render:row=><MemberMainPhoto row={row}/>}, {"key": "first_name", "label": "First name"}, {"key": "last_name", "label": "Last name"}, {"key": "email", "label": "Email"}, {"key": "mobile_no", "label": "Mobile"}, {"key": "status", "label": "Status"}, {"key": "featured", "label": "Featured"}];
 const detailFields: AdminColumn[] = [...columns, ...[{"key": "date_of_birth", "label": "Date of birth"}, {"key": "gender", "label": "Gender"}, {"key": "profile_created_by", "label": "Created by"}, {"key": "address", "label": "Address"}, {"key": "about_profile", "label": "About"}]];
 
@@ -82,7 +82,6 @@ export default function AdminMembersPage({ mode = "list" }: { mode?: Mode }) {
       const prepared = preparedDetails({...details,addresses});
       const errors = memberDetailErrors(prepared,form.religion);
       if(!form.first_name.trim()) errors.first_name="First name is required.";
-      if(!form.id_user.trim()) errors.id_user="User ID is required.";
       if(form.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errors.email="Enter a valid email address.";
       setFieldErrors(errors);
       if(Object.keys(errors).length) {
@@ -91,8 +90,7 @@ export default function AdminMembersPage({ mode = "list" }: { mode?: Mode }) {
         throw new Error('Please complete the highlighted fields.');
       }
       const {profile_photo: _legacyPhoto, ...fields} = form;
-      const payload = {...fields, address:permanent.line1, details:prepared};
-      if (!form.id_user.trim()) throw new Error('Id user is required');
+      const payload = {...fields, ...(!editing ? {id_user: 0} : {}), address:permanent.line1, details:prepared};
       if (!form.first_name.trim()) throw new Error('First name is required');
       if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) throw new Error('Enter a valid email address');
       const result = editing ? await updateMember(editing.id, payload) : await createMember(payload);
@@ -143,7 +141,6 @@ export default function AdminMembersPage({ mode = "list" }: { mode?: Mode }) {
       {options.isError && <p role="alert" className="col-span-full text-sm text-destructive">Could not load member options. Upload the updated API and complete member setup. <button type="button" className="underline" onClick={()=>void options.refetch()}>Retry member options</button></p>}
             <div role="tabpanel" id="member-panel-0" aria-labelledby="member-tab-0" hidden={activeTab!==0} className="col-span-full space-y-3">
 <MemberSection title="Personal Information" description="Member identity and contact information.">
-      <AdminField label="User ID" value={form.id_user} onChange={value => setField("id_user", value)} type="number" required error={fieldErrors.id_user}/>
       <AdminField label="First name" value={form.first_name} onChange={value => setField("first_name", value)} required error={fieldErrors.first_name}/>
       <AdminField label="Last name" value={form.last_name} onChange={value => setField("last_name", value)}/>
       <AdminField label="Date of birth" value={form.date_of_birth} onChange={value => setField("date_of_birth", value)} type="date"/>

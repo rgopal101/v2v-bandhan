@@ -15,7 +15,7 @@ function page(req) {
 }
 
 function validationError(data, creating = false) {
-  const required = ["id_user", "first_name", "religion"];
+  const required = ["first_name", "religion"];
   if (creating) {
     for (const field of required) if (data[field] === undefined || data[field] === null || String(data[field]).trim() === '') return `${field.replaceAll('_', ' ')} is required`;
   }
@@ -44,7 +44,8 @@ export async function create(req, res) {
   const data = { ...(req.body || {}) };
   delete data.profile_photo;
   delete data.gallery_photos;
-  
+  // New admin members have no linked login account for now. Never accept a guessed link.
+  data.id_user = 0;
   const error = validationError(data, true);
   if (error) return fail(res, 400, error);
   for (const [field, value] of Object.entries({ gallery_photos: '', photo_privacy: 'public', status: 'Active', featured: 0 })) {
@@ -66,6 +67,8 @@ export async function update(req, res) {
   // Photos are managed exclusively through the gallery APIs; ordinary edits preserve them.
   delete data.profile_photo;
   delete data.gallery_photos;
+  // Ordinary profile edits must not replace an existing login-account relationship.
+  delete data.id_user;
   const error = validationError(data, false);
   if (error) return fail(res, 400, error);
   const prepared = await prepareDetails(data,existing);

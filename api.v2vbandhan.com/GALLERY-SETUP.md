@@ -3,7 +3,7 @@
 1. Back up the database and existing photo folders in Plesk.
 2. Upload the updated `api.v2vbandhan.com` source. Keep the real `.env` and existing uploads; do not replace or delete them.
 3. Use Plesk Node.js → NPM Install to install the new `multer` and `sharp` dependencies. Sharp needs a compatible current Node.js version (Node 22 recommended).
-4. Run `setup:gallery` once in Plesk Node.js → Run script (equivalent to `npm run setup:gallery`). It creates `tbl_member_gallery` and imports existing photo path references without moving or deleting their files. Safe to rerun. No need to rerun `setup:members`.
+4. Stop the Node app. Run `setup:member-table` first to verify/rebind existing member-related ownership to `tbl_member.id`, then `setup:gallery` in Plesk Node.js → Run script. It creates `tbl_member_gallery` and imports existing photo path references from `tbl_member` without moving or deleting files. Safe to rerun. If ownership verification fails, do not bypass it: an explicit historical-record mapping is required. See `MEMBER-SETUP.md`.
 5. Restart the Node app, then upload the updated built website.
 6. Test Add Member with two photos, save, reopen Edit Member, change main image, crop/rotate an image, append a photo, reorder, and remove one. Save unrelated member details and verify the gallery survives. Check the member list, public search/detail pages, and private photo visibility.
 

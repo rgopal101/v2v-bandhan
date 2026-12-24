@@ -13,10 +13,10 @@ const execute=async(sql,args=[])=>{
  if(sql.includes('FROM tbl_perm'))return[[{name:'Master Admin',idtp:1,del:0}]];
  if(sql.includes('AS tag_type'))return[tags];
  if(sql.startsWith('SELECT c.id'))return[[{id:5}]];
- if(sql.startsWith('SELECT id FROM tbl_profiles'))return[[{id:12}]];
- if(sql.startsWith('SELECT `id`')&&sql.includes('FROM tbl_profiles'))return[[{id:12,id_user:1,first_name:'Test',religion:8}]];
+ if(sql.startsWith('SELECT id FROM tbl_member WHERE'))return[[{id:12}]];
+ if(sql.startsWith('SELECT `id`')&&sql.includes('FROM tbl_member'))return[[{id:12,id_user:1,first_name:'Test',religion:8}]];
  if(sql.startsWith('SELECT'))return[[]];
- if(sql.startsWith('INSERT INTO tbl_profiles'))return[{insertId:12}];
+ if(sql.startsWith('INSERT INTO tbl_member ('))return[{insertId:12}];
  return[{affectedRows:1,insertId:20}];
 };
 mock.method(pool,'execute',execute);
@@ -28,4 +28,26 @@ test('member options return dynamic, separate education and religion sources',as
 test('Hindu and Muslim member create save all related records in one transaction',async()=>{for(const religion of [8,9]){calls.length=0;events.length=0;const r=await fetch(`${base}/members`,{method:'POST',headers,body:JSON.stringify(input(religion))});assert.equal(r.status,200);assert.equal((await r.json()).data.id,12);assert.deepEqual(events,['begin','commit','release']);assert.equal(calls.filter(c=>c.sql.startsWith('INSERT INTO tbl_member_education')).length,2);assert.equal(calls.filter(c=>c.sql.startsWith('INSERT INTO tbl_member_occupations')).length,2);const addr=calls.filter(c=>c.sql.startsWith('INSERT INTO tbl_member_addresses'));assert.equal(addr[1].args[2],'Home');}});
 test('create rejects missing religion and incomplete addresses before writing',async()=>{for(const data of [{...input(),religion:''},{...input(),details:{}}]){const r=await fetch(`${base}/members`,{method:'POST',headers,body:JSON.stringify(data)});assert.equal(r.status,400);}});
 test('member details and related routes require authorization and reject absent accounts',async()=>{const r=await fetch(`${base}/member-education/12`);assert.equal(r.status,401);const valid=await fetch(`${base}/members/12`,{headers});assert.equal(valid.status,200);assert.deepEqual((await valid.json()).data.details.education,[]);});
-test('ordinary member updates cannot overwrite gallery paths',async()=>{calls.length=0;const r=await fetch(`${base}/members/12`,{method:'PUT',headers,body:JSON.stringify({first_name:'Updated',profile_photo:'bad.png',gallery_photos:''})});assert.equal(r.status,200);const update=calls.find(c=>c.sql.startsWith('UPDATE tbl_profiles'));assert.ok(update);assert.ok(!update.sql.includes('profile_photo'));assert.ok(!update.sql.includes('gallery_photos'));});
+test('ordinary member updates cannot overwrite gallery paths',async()=>{calls.length=0;const r=await fetch(`${base}/members/12`,{method:'PUT',headers,body:JSON.stringify({first_name:'Updated',profile_photo:'bad.png',gallery_photos:''})});assert.equal(r.status,200);const update=calls.find(c=>c.sql.startsWith('UPDATE tbl_member'));assert.ok(update);assert.ok(!update.sql.includes('profile_photo'));assert.ok(!update.sql.includes('gallery_photos'));});
+test('new admin members use tbl_member generated IDs and always store account link zero',async()=>{
+ for(const supplied of [undefined,0,999]) {
+  calls.length=0;
+  const data=input();delete data.id_user;if(supplied!==undefined)data.id_user=supplied;
+  const response=await fetch(`${base}/members`,{method:'POST',headers,body:JSON.stringify(data)});
+  assert.equal(response.status,200);assert.equal((await response.json()).data.id,12);
+  const insert=calls.find(call=>call.sql.startsWith('INSERT INTO tbl_member ('));
+  assert.ok(insert);
+  const columns=insert.sql.match(/\(([^)]+)\)/)[1].split(',').map(field=>field.replaceAll('`',''));
+  assert.equal(insert.args[columns.indexOf('id_user')],0);
+  assert.ok(!columns.includes('id'));
+  assert.ok(!calls.some(call=>/\btbl_profiles\b/.test(call.sql)));
+ }
+});
+test('member edits preserve account links even if a caller sends zero',async()=>{
+ calls.length=0;
+ const response=await fetch(`${base}/members/12`,{method:'PUT',headers,body:JSON.stringify({first_name:'Updated',id_user:0})});
+ assert.equal(response.status,200);
+ const update=calls.find(call=>call.sql.startsWith('UPDATE tbl_member SET'));
+ assert.ok(update);assert.ok(!update.sql.includes('id_user'));
+ assert.ok(calls.some(call=>call.sql.startsWith('SELECT id FROM tbl_member')&&call.sql.includes('FOR UPDATE')));
+});

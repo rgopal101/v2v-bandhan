@@ -1,7 +1,9 @@
 // Non-destructive, repeatable setup; run after a database backup.
 import { pool } from '../src/db.js';
+import { bindMemberTables } from '../src/utils/member-table-setup.js';
 const conn=await pool.getConnection();
 try {
+ await bindMemberTables(conn);
  await conn.execute(`CREATE TABLE IF NOT EXISTS tbl_member_gallery (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
  member_id BIGINT UNSIGNED NOT NULL,image_name VARCHAR(255) NOT NULL,image_path VARCHAR(1000) NOT NULL,
@@ -10,13 +12,13 @@ try {
  featured_slot TINYINT GENERATED ALWAYS AS (CASE WHEN is_featured=1 THEN 1 ELSE NULL END) STORED,
  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
  UNIQUE KEY one_featured(member_id,featured_slot), KEY member_order(member_id,display_order),
- CONSTRAINT member_gallery_profile_fk FOREIGN KEY(member_id) REFERENCES tbl_profiles(id)
+ CONSTRAINT member_gallery_profile_fk FOREIGN KEY(member_id) REFERENCES tbl_member(id)
  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
  // Retain legacy paths exactly. Never copy, overwrite or delete historical files.
- const [members]=await conn.execute('SELECT id,profile_photo,gallery_photos FROM tbl_profiles');
+ const [members]=await conn.execute('SELECT id,profile_photo,gallery_photos FROM tbl_member');
  for(const member of members) {
   await conn.beginTransaction();
-  await conn.execute('SELECT id FROM tbl_profiles WHERE id=? FOR UPDATE',[member.id]);
+  await conn.execute('SELECT id FROM tbl_member WHERE id=? FOR UPDATE',[member.id]);
   const [existing]=await conn.execute('SELECT id FROM tbl_member_gallery WHERE member_id=? LIMIT 1',[member.id]);
   if(!existing.length) {
    let gallery=[];try{const parsed=JSON.parse(member.gallery_photos||'[]');gallery=Array.isArray(parsed)?parsed:[];}catch{gallery=String(member.gallery_photos||'').split(',');}

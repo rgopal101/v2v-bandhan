@@ -43,13 +43,13 @@ router.get('/menu', asyncHandler(async (req, res) => {
 
 router.get('/dashboard', asyncHandler(async (req, res) => {
   const [members, active, pending, plans, employees, leads, today] = await Promise.all([
-    query('SELECT COUNT(*) total FROM tbl_profiles WHERE del=0'),
-    query("SELECT COUNT(*) total FROM tbl_profiles WHERE del=0 AND status='Active'"),
+    query('SELECT COUNT(*) total FROM tbl_member WHERE del=0'),
+    query("SELECT COUNT(*) total FROM tbl_member WHERE del=0 AND status='Active'"),
     query("SELECT COUNT(*) total FROM tbl_register WHERE status='Pending'"),
     query('SELECT COUNT(*) total FROM tbl_membership WHERE del=0'),
     query('SELECT COUNT(*) total FROM tbl_user WHERE del_status=0'),
     query('SELECT COUNT(*) total FROM tbl_register WHERE DATE(created_at)=CURDATE()'),
-    query('SELECT COUNT(*) total FROM tbl_profiles WHERE DATE(created_at)=CURDATE()'),
+    query('SELECT COUNT(*) total FROM tbl_member WHERE DATE(created_at)=CURDATE()'),
   ]);
   ok(res, {
     members: members[0].total,

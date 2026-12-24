@@ -1,16 +1,16 @@
 import { pool, query } from '../db.js';
 import { imageError, imageLimits, galleryPath } from '../utils/member-images.js';
 export async function list(memberId) {return query('SELECT id,member_id,image_name,image_path,filename,storage_kind,is_featured,display_order,created_at,updated_at FROM tbl_member_gallery WHERE member_id=? ORDER BY display_order,id',[memberId]);}
-export async function member(id) {return (await query('SELECT id,profile_photo,gallery_photos,photo_privacy,status,del FROM tbl_profiles WHERE id=? AND del=0 LIMIT 1',[id]))[0];}
+export async function member(id) {return (await query('SELECT id,profile_photo,gallery_photos,photo_privacy,status,del FROM tbl_member WHERE id=? AND del=0 LIMIT 1',[id]))[0];}
 async function syncMain(conn,id) {
  const [main]=await conn.execute('SELECT image_path FROM tbl_member_gallery WHERE member_id=? AND is_featured=1 LIMIT 1',[id]);
- await conn.execute('UPDATE tbl_profiles SET profile_photo=? WHERE id=?',[main[0]?.image_path||null,id]);
+ await conn.execute('UPDATE tbl_member SET profile_photo=? WHERE id=?',[main[0]?.image_path||null,id]);
 }
 async function transaction(id,work) {
  const conn=await pool.getConnection();
  try {
   await conn.beginTransaction();
-  const [owner]=await conn.execute('SELECT id FROM tbl_profiles WHERE id=? AND del=0 FOR UPDATE',[id]);
+  const [owner]=await conn.execute('SELECT id FROM tbl_member WHERE id=? AND del=0 FOR UPDATE',[id]);
   if(!owner.length) throw imageError('Member not found',404);
   const result=await work(conn); await syncMain(conn,id); await conn.commit(); return result;
  } catch(error){await conn.rollback();throw error;} finally{conn.release();}
@@ -61,4 +61,4 @@ export async function reorder(id,ids) {
   for(const [order,imageId] of ids.entries()) await conn.execute('UPDATE tbl_member_gallery SET display_order=? WHERE member_id=? AND id=?',[order,id,imageId]);
  });
 }
-export async function managedFile(id,filename) {return (await query("SELECT g.filename FROM tbl_member_gallery g JOIN tbl_profiles p ON p.id=g.member_id WHERE g.member_id=? AND g.filename=? AND g.storage_kind='managed' AND p.del=0 LIMIT 1",[id,filename]))[0];}
+export async function managedFile(id,filename) {return (await query("SELECT g.filename FROM tbl_member_gallery g JOIN tbl_member p ON p.id=g.member_id WHERE g.member_id=? AND g.filename=? AND g.storage_kind='managed' AND p.del=0 LIMIT 1",[id,filename]))[0];}

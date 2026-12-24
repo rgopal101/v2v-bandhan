@@ -32,7 +32,7 @@ const profileSelect = `
  g.name AS gender_name,r.name AS religion_name,ca.name AS caste_name,
  mt.name AS mother_tongue_name,ed.name AS education_name,oc.name AS occupation_name,
  ms.name AS marital_status_name
- FROM tbl_profiles p
+ FROM tbl_member p
  LEFT JOIN tbl_country c ON c.id=p.country_living_in
  LEFT JOIN tbl_state s ON s.id=p.state_living_in
  LEFT JOIN tbl_city ct ON ct.id=CAST(p.city_living_in AS UNSIGNED)
@@ -59,7 +59,7 @@ function profileCard(row) {
 }
 async function profilesList(req, res, where='') {
  const {page,limit,offset}=pageArgs(req);
- const [countRows]=await pool.query(`SELECT COUNT(*) AS total FROM tbl_profiles p WHERE p.del=0 AND p.status='Active' ${where}`, []);
+ const [countRows]=await pool.query(`SELECT COUNT(*) AS total FROM tbl_member p WHERE p.del=0 AND p.status='Active' ${where}`, []);
  const total=Number(countRows[0]?.total||0);
  const rows=await query(`${profileSelect} ${where} ORDER BY p.featured DESC,p.created_at DESC LIMIT ? OFFSET ?`,[limit,offset]);
  const profiles=rows.map(profileCard);
@@ -148,7 +148,7 @@ router.get('/profiles/search',asyncHandler(async(req,res)=>{
  if(min){parts.push(` AND ${ageExpr}>=?`);args.push(min);}
  if(max){parts.push(` AND ${ageExpr}<=?`);args.push(max);}
  const {page,limit,offset}=pageArgs(req), where=parts.join('');
- const count=await query(`SELECT COUNT(*) AS total FROM tbl_profiles p LEFT JOIN tbl_city ct ON ct.id=CAST(p.city_living_in AS UNSIGNED) WHERE p.del=0 AND p.status='Active' ${where}`,args);
+ const count=await query(`SELECT COUNT(*) AS total FROM tbl_member p LEFT JOIN tbl_city ct ON ct.id=CAST(p.city_living_in AS UNSIGNED) WHERE p.del=0 AND p.status='Active' ${where}`,args);
  const total=Number(count[0]?.total||0);
  const rows=await query(`${profileSelect} ${where} ORDER BY p.featured DESC,p.created_at DESC LIMIT ? OFFSET ?`,[...args,limit,offset]);
  const pages=Math.max(1,Math.ceil(total/limit));
@@ -160,7 +160,7 @@ router.get('/profiles/detail',asyncHandler(async(req,res)=>{
  if(!rows.length) return fail(res,404,'Profile not found');
  const p=rows[0];
  const [family,partner]=await Promise.all([
-  query('SELECT father_name,mother_name,fathers_occupation AS father_occupation,mothers_occupation AS mother_occupation,no_of_brothers,no_of_married_brothers,no_of_sisters,no_of_married_sisters,family_status FROM tbl_profiles WHERE id=? LIMIT 1',[id]),
+  query('SELECT father_name,mother_name,fathers_occupation AS father_occupation,mothers_occupation AS mother_occupation,no_of_brothers,no_of_married_brothers,no_of_sisters,no_of_married_sisters,family_status FROM tbl_member WHERE id=? LIMIT 1',[id]),
   query('SELECT * FROM tbl_partner_preference WHERE member_id=? ORDER BY id DESC LIMIT 1',[id])
  ]);
  const pref=partner[0]||{};
@@ -179,14 +179,14 @@ router.get('/profiles/detail',asyncHandler(async(req,res)=>{
  res.json(detail);
 }));
 
-// Member profile data. The old PHP form is backed by tbl_register; extended fields live in tbl_profiles.
+// Member profile data. The old PHP form is backed by tbl_register; extended fields live in tbl_member.
 router.get('/members/profile',asyncHandler(async(req,res)=>{
  const id=n(req.query.id); if(!id) return fail(res,400,'Member id is required');
  const rows=await query(`SELECT r.id,r.profile_created_by,r.gender,r.first_name,r.last_name,r.dob,r.religion_id,
  r.community_id,r.mother_tongue_id,r.country_id,r.mobile,r.email,r.profile_id,r.status,
  c.phonecode AS country_code FROM tbl_register r LEFT JOIN tbl_country c ON c.id=r.country_id WHERE r.id=? LIMIT 1`,[id]);
  if(!rows.length) return fail(res,404,'Member not found');
- const photos=await query("SELECT id,profile_photo FROM tbl_profiles WHERE id_user=? AND del=0 AND status='Active' AND photo_privacy='public' ORDER BY id DESC LIMIT 1",[id]);
+ const photos=await query("SELECT id,profile_photo FROM tbl_member WHERE id_user=? AND del=0 AND status='Active' AND photo_privacy='public' ORDER BY id DESC LIMIT 1",[id]);
  if(photos.length) rows[0].profile_photo=photos[0].profile_photo;
  ok(res,rows[0]);
 }));

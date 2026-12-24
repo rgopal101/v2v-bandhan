@@ -78,3 +78,9 @@
 - [x] Add member form tabs, upload previews/progress, image editing, main selection, ordering, and gallery views.
 - [x] Test gallery rules, API permissions, and isolated desktop/mobile Add/Edit flows — 85 website tests, 48 API tests, gallery editing/reordering/deletion/retry checks, and public profile lightbox checks passed.
 - [ ] Deploy gallery API/dependencies/setup and website, then verify live uploads — requires owner deployment and authorized access.
+
+# Main member table and hidden User ID
+- [x] Use tbl_member for member lists, writes, related reads, gallery ownership, and public profile reads; new records use id_user=0 and edits preserve account links.
+- [x] Provide a safe setup step for existing related-table foreign keys without deleting or blindly reassigning records.
+- [x] Test Add/Edit, table selection, account-link preservation, and setup safety — 86 website tests, 53 API tests, and isolated desktop/mobile member/gallery flows passed; build OK.
+- [ ] Deploy updated API/setup and website, then verify live member saving — requires owner deployment and authorized access.
