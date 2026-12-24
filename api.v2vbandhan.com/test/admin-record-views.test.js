@@ -44,6 +44,16 @@ test('record routes apply menu filters, return permissions, and reject read-only
     assert.equal(recordQueries.length, 2);
     for (const call of recordQueries) assert.match(call.sql, /WHERE `del_status`=1/);
 
+    calls.length = 0;
+    const created = await fetch(`${base}/tables/tbl_user?view=add-user`, { method: 'POST', headers, body: JSON.stringify({ full_name: 'New User', new_password: 'test-only-password' }) });
+    assert.equal(created.status, 200);
+    const insert = calls.find(call => call.sql.startsWith('INSERT INTO `tbl_user`'));
+    assert.ok(insert);
+    assert.match(insert.sql, /`pass`/);
+    const passwordHash = insert.args.at(-1);
+    assert.match(passwordHash, /^\$2[aby]\$/);
+    assert.notEqual(passwordHash, 'test-only-password');
+
     const readOnly = await fetch(`${base}/tables/tbl_userlog?view=login-history`, { method: 'POST', headers, body: JSON.stringify({ idlogin: 7 }) });
     assert.equal(readOnly.status, 405);
 

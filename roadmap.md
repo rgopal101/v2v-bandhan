@@ -30,6 +30,7 @@
 - [x] Verify the deployed menu with a live admin account — owner's live admin session shows the database-driven sidebar in the correct order and groups (2026-12-24).
 
 # Menu-specific admin lists and forms
-- [ ] Map every supplied admin menu link to its correct titled list or direct-open Add form using one consistent shared design.
-- [ ] Apply validated list views for active/deleted users, primary/secondary menus, tag types, online registrations, local leads, and follow-ups.
-- [ ] Verify every menu destination, form opening, list filtering, and desktop/mobile rendering without changing live records.
+- [x] Map every supplied admin menu link to its correct titled list or direct-open Add form using one consistent shared design.
+- [x] Apply validated list views for active/deleted users, primary/secondary menus, tag types, online registrations, local leads, and follow-ups.
+- [x] Verify every menu destination, form opening, list filtering, and desktop/mobile rendering without changing live records — 26 browser destinations, 16 API tests, and 42 website tests passed.
+- [ ] Deploy the updated API before the website and verify signed-in live list/form actions — requires the owner's upload and authorized account access.
