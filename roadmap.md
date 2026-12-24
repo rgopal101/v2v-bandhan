@@ -42,3 +42,8 @@
 - [x] Preserve role checks, filtered menu destinations, legacy redirects, and consistent `{ success, data, message }` JSON responses.
 - [x] Run focused API/frontend tests and browser checks — 27 API tests, 38 frontend tests, all 26 menu destinations, legacy redirects, mobile rendering, and representative add/edit/view/delete requests passed.
 - [ ] Upload the dedicated API and website changes to Plesk, restart the API, and verify signed-in live CRUD — requires the owner's deployment and authorized account access.
+
+# Database-named admin page URLs
+- [x] Make every canonical admin route reproduce its stored `tbl_menu.link` filename and query string under `/admin`.
+- [x] Redirect previous friendly admin URLs and verify all database-named pages in the browser — 27 API tests, 46 website tests, 26 direct URLs, and 26 legacy redirects passed.
+- [ ] Upload the updated menu API and website, including the Plesk fallback rule, then verify direct live URLs — requires the owner's deployment.

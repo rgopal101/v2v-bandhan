@@ -1,4 +1,4 @@
-import { Route } from "react-router-dom";
+import { Navigate, Route } from "react-router-dom";
 import AdminUsersPage from "@/pages/admin/users";
 import AdminLoginHistoryPage from "@/pages/admin/login-history";
 import AdminMenusPage from "@/pages/admin/menus";
@@ -15,34 +15,40 @@ import AdminOnlineLeadsPage from "@/pages/admin/online-leads";
 import AdminRegistrationsPage from "@/pages/admin/registrations";
 import AdminTestimonialsPage from "@/pages/admin/testimonials";
 import AdminLocalLeadsPage from "@/pages/admin/local-leads";
+import { adminPages } from "@/lib/admin-pages";
 
 export function AdminModuleRoutes() {
   return <>
-    <Route path="users/add" element={<AdminUsersPage mode="add"/>}/>
-    <Route path="users" element={<AdminUsersPage/>}/>
-    <Route path="users/deleted" element={<AdminUsersPage mode="deleted"/>}/>
-    <Route path="login-history" element={<AdminLoginHistoryPage/>}/>
-    <Route path="menus/primary" element={<AdminMenusPage mode="primary"/>}/>
-    <Route path="menus/permissions" element={<AdminMenuPermissionsPage/>}/>
-    <Route path="menus/secondary" element={<AdminMenusPage mode="secondary"/>}/>
-    <Route path="tags" element={<AdminTagsPage/>}/>
-    <Route path="tag-types" element={<AdminTagsPage mode="tag-type"/>}/>
-    <Route path="members" element={<AdminMembersPage/>}/>
-    <Route path="members/add" element={<AdminMembersPage mode="add"/>}/>
-    <Route path="locations/countries" element={<AdminCountriesPage/>}/>
-    <Route path="locations/states" element={<AdminStatesPage/>}/>
-    <Route path="locations/cities" element={<AdminCitiesPage/>}/>
-    <Route path="membership-plans/add" element={<AdminMembershipPlansPage mode="add"/>}/>
-    <Route path="membership-plans" element={<AdminMembershipPlansPage/>}/>
-    <Route path="website-pages/add" element={<AdminWebsitePagesPage mode="add"/>}/>
-    <Route path="website-pages" element={<AdminWebsitePagesPage/>}/>
-    <Route path="blogs/add" element={<AdminBlogsPage mode="add"/>}/>
-    <Route path="online-leads" element={<AdminOnlineLeadsPage/>}/>
-    <Route path="testimonials/add" element={<AdminTestimonialsPage mode="add"/>}/>
-    <Route path="testimonials" element={<AdminTestimonialsPage/>}/>
-    <Route path="registrations" element={<AdminRegistrationsPage/>}/>
-    <Route path="local-leads/add" element={<AdminLocalLeadsPage mode="add"/>}/>
-    <Route path="local-leads" element={<AdminLocalLeadsPage/>}/>
-    <Route path="follow-ups" element={<AdminLocalLeadsPage mode="follow-ups"/>}/>
+    <Route path="add_user.php" element={<AdminUsersPage mode="add"/>}/>
+    <Route path="user_list.php" element={<AdminUsersPage/>}/>
+    <Route path="del_user_list.php" element={<AdminUsersPage mode="deleted"/>}/>
+    <Route path="login_history.php" element={<AdminLoginHistoryPage/>}/>
+    <Route path="p_menu.php" element={<AdminMenusPage mode="primary"/>}/>
+    <Route path="menu_perm.php" element={<AdminMenuPermissionsPage/>}/>
+    <Route path="s_menu.php" element={<AdminMenusPage mode="secondary"/>}/>
+    <Route path="manage_tags.php" element={<AdminTagsPage/>}/>
+    <Route path="tag_type.php" element={<AdminTagsPage mode="tag-type"/>}/>
+    <Route path="members_list.php" element={<AdminMembersPage/>}/>
+    <Route path="add_member.php" element={<AdminMembersPage mode="add"/>}/>
+    <Route path="manage_country.php" element={<AdminCountriesPage/>}/>
+    <Route path="manage_state.php" element={<AdminStatesPage/>}/>
+    <Route path="manage_city.php" element={<AdminCitiesPage/>}/>
+    <Route path="add_membership_plan.php" element={<AdminMembershipPlansPage mode="add"/>}/>
+    <Route path="membership_list.php" element={<AdminMembershipPlansPage/>}/>
+    <Route path="manage_page.php" element={<AdminWebsitePagesPage mode="add"/>}/>
+    <Route path="pages_list.php" element={<AdminWebsitePagesPage/>}/>
+    <Route path="add_blog.php" element={<AdminBlogsPage mode="add"/>}/>
+    <Route path="leads_list.php" element={<AdminOnlineLeadsPage/>}/>
+    <Route path="add_testimonial.php" element={<AdminTestimonialsPage mode="add"/>}/>
+    <Route path="list_testimonial.php" element={<AdminTestimonialsPage/>}/>
+    <Route path="registration_list.php" element={<AdminRegistrationsPage/>}/>
+    <Route path="add_Interested.php" element={<AdminLocalLeadsPage mode="add"/>}/>
+    <Route path="interested_list.php" element={<AdminLocalLeadsPage/>}/>
+    <Route path="my_follow_up.php" element={<AdminLocalLeadsPage mode="follow-ups"/>}/>
+    {adminPages.map(page => <Route
+      key={page.legacyPath}
+      path={page.legacyPath.slice("/admin/".length)}
+      element={<Navigate to={page.path} replace/>}
+    />)}
   </>;
 }

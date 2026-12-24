@@ -1,11 +1,13 @@
-import { isAdminModulePath, legacyAdminDestination } from "@/lib/admin-pages";
+import { canonicalAdminDestination, legacyAdminDestination } from "@/lib/admin-pages";
 
 export type AdminMenuItem = { id: number; label: string; to: string | null; icon: string; children: AdminMenuItem[] };
 
 // Only registered admin destinations may be followed; database text is never HTML.
 export function safeMenuDestination(to: string | null) {
   if (!to) return null;
-  if (to === "/admin" || isAdminModulePath(to)) return to;
+  if (to === "/admin") return to;
+  const moduleDestination = canonicalAdminDestination(to);
+  if (moduleDestination) return moduleDestination;
   if (/^\/admin\/(?:profiles|memberships|stories|inquiries)$/.test(to)) return to;
   if (to === "/admin/data") return "/admin/members";
   const match = to.match(/^\/admin\/data\?table=(tbl_[a-z_]+)(?:&view=([a-z-]+))?$/);

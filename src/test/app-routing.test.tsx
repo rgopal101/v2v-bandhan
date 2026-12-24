@@ -2,6 +2,7 @@ import { createRoutesFromElements, matchRoutes } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import App from "@/App";
 import { isValidElement } from "react";
+import { adminPages } from "@/lib/admin-pages";
 
 const routes = createRoutesFromElements(App().props.children);
 
@@ -31,5 +32,20 @@ describe("App routing", () => {
 
   it("resolves the admin landing page to the dashboard", () => {
     expect(matchRoutes(routes, "/admin")?.at(-1)?.route.index).toBe(true);
+  });
+
+  it("resolves every exact database menu link to its dedicated page route", () => {
+    for (const page of adminPages) {
+      const expected = page.path.slice("/admin/".length).split("?")[0];
+      expect(matchRoutes(routes, page.path)?.at(-1)?.route.path).toBe(expected);
+    }
+  });
+
+  it("redirects every previous friendly module URL to the database-named page", () => {
+    for (const page of adminPages) {
+      const route = matchRoutes(routes, page.legacyPath)?.at(-1)?.route;
+      const element = route?.element;
+      expect(isValidElement<{ to: string }>(element) ? element.props.to : undefined).toBe(page.path);
+    }
   });
 });

@@ -13,6 +13,7 @@
 - Forward development `/api` requests to the existing hosted API, not a nonexistent sandbox server; all public, member, and admin pages use the same service without changing its data or permissions.
 - Keep legacy public URLs as redirects to current pages; uploaded links must not silently open blank content pages.
 - Only admin navigation is schema-driven; each admin module has a dedicated page, explicit form, service, API route, controller, and model under the corresponding `src/` folders, with `/auth/me` validation because browser token presence is not authorization.
+- Canonical admin routes mirror allowlisted `tbl_menu.link` values under `/admin`, including query strings, with friendly legacy URLs redirected, so database links and browser URLs stay identical.
 - Deliver changes to the existing external Node/MySQL service as a source archive, not a sandbox server; derive roles from the separate permission and role-tag tables on each request.
 - Ship deployments as an upload-ready Plesk bundle (built site in `dist`, Node app source, `.env.example`, panel guide) for the IONOS Plesk host, with the built site using the owner's confirmed external API base rather than assuming same-origin `/api` support.
 - Public, member, and admin API clients share `src/lib/api-base.ts` so preview and production use the same configured service.
