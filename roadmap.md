@@ -21,10 +21,10 @@
 - [x] Load the admin desktop/mobile menu from the authenticated external API, preserving database ordering and groups.
 - [x] Prepare updated Node source using existing menu/role permission tables without changing live records.
 - [x] Test menu permissions, routing, failure recovery, and desktop/mobile navigation — 36 frontend tests, 24 Node tests, and isolated browser checks passed.
-- [ ] Deploy and verify with the owner's live admin account — requires Plesk access and authorized account access.
+- [x] Deploy and verify with the owner's live admin account — owner confirmed the live admin sidebar loads its groups and items from the database (2026-12-24).
 
 # Current uploaded API menu update
 - [x] Add the database-driven menu endpoint to `api.v2vbandhan.com`, without replacing other API routes.
 - [x] Validate admin roles against active position tags on login and each admin request.
 - [x] Test the current API endpoint and package its source for Plesk — 12 Node and 36 frontend tests passed.
-- [ ] Verify the deployed menu with a live admin account — requires owner deployment and private account access.
+- [x] Verify the deployed menu with a live admin account — owner's live admin session shows the database-driven sidebar in the correct order and groups (2026-12-24).
