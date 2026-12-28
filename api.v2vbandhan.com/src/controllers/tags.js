@@ -44,7 +44,7 @@ export async function create(req, res) {
   if (error) return fail(res, 400, error);
   if (data.idc === undefined || data.idc === '') data.idc = 0;
   if (data.ord === undefined || data.ord === '') data.ord = 0;
-  Object.assign(data, { idtp: currentVariant === 'tag-type' ? 1 : data.idtp, del: 0, added_by: req.user.id });
+  Object.assign(data, { idtp: currentVariant === 'tag-type' ? 0 : data.idtp, del: 0, added_by: req.user.id });
   if (currentVariant !== 'tag-type' && !data.idtp) return fail(res, 400, 'Tag type is required');
   const result = await model.create(data);
   if (!result.id) return fail(res, 400, 'No editable fields were supplied');

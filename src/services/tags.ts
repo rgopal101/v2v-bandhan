@@ -1,7 +1,20 @@
 import { adminResponse } from "@/lib/admin-api";
 import type { AdminResult } from "@/lib/admin-api";
 
-export type Tag = { id: number } & Record<string, unknown>;
+// export type Tag = { id: number } & Record<string, unknown>;
+
+export type Tag = {
+  id: number;
+  name: string;
+  idtp: number;
+  idc: number;
+  ord: number;
+  added_on: string;
+  added_by: number;
+  added_by_name: string;
+  del: number;
+};
+
 export type TagInput = Record<string, unknown>;
 export type ListOptions = { search?: string; page?: number; limit?: number };
 export type TagListOptions = ListOptions & { type?: string };
