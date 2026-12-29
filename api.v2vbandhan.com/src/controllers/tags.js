@@ -51,17 +51,52 @@ export async function create(req, res) {
   ok(res, result, 'Tag created');
 }
 
+
 export async function update(req, res) {
   const currentVariant = variant(req);
-  const existing = await model.getById(req.params.id, currentVariant, req.user.id);
-  if (!existing) return fail(res, 404, 'Tag not found');
-  const data = { ...(req.body || {}), ...{ idtp: currentVariant === 'tag-type' ? 1 : data.idtp } };
+
+  const existing = await model.getById(
+    req.params.id,
+    currentVariant,
+    req.user.id
+  );
+
+  if (!existing) {
+    return fail(res, 404, 'Tag not found');
+  }
+
+  const data = { ...(req.body || {}) };
+
+  // Tag types must always have idtp = 0.
+  // Regular tags retain their existing type if idtp is not sent.
+  if (currentVariant === 'tag-type') {
+    data.idtp = 0;
+  } else if (data.idtp === undefined || data.idtp === '') {
+    data.idtp = existing.idtp;
+  }
+
   const error = validationError(data, false);
   if (error) return fail(res, 400, error);
-  if (currentVariant !== 'tag-type' && !data.idtp) return fail(res, 400, 'Tag type is required');
-  const result = await model.update(req.params.id, data, currentVariant, req.user.id);
+
+  if (currentVariant !== 'tag-type' && !data.idtp) {
+    return fail(res, 400, 'Tag type is required');
+  }
+
+  const result = await model.update(
+    req.params.id,
+    data,
+    currentVariant,
+    req.user.id
+  );
+
+  if (!result.affectedRows) {
+    return fail(res, 404, 'Tag not found or no changes made');
+  }
+
   ok(res, result, 'Tag updated');
 }
+
+
 
 export async function remove(req, res) {
   const result = await model.remove(req.params.id, variant(req), req.user.id);

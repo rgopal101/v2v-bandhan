@@ -1,117 +1,284 @@
-import * as model from '../models/menus.js';
-import { fail, ok } from '../utils/http.js';
 
-function variant(req) {
-  return req.query.type === 'secondary' ? 'secondary' : 'primary';
+import { pool, query } from "../db.js";
+
+const SELECT_COLUMNS = `
+    m.*,
+    mm.name AS primary_menu,
+    u.full_name AS added_by_name
+`;
+
+const WRITABLE = [
+    "name",
+    "link",
+    "idmenu",
+    "ord",
+    "icon",
+    "del"
+];
+
+const CREATE_FIELDS = [
+    ...WRITABLE,
+    "added_by"
+];
+
+const SEARCHABLE = [
+    "m.name",
+    "m.link",
+    "m.icon"
+];
+
+// ========================================
+// SCOPE
+// ========================================
+
+function scope(variant, userId) {
+    return variant === "secondary"
+        ? {
+            sql: "m.idmenu > 0 AND m.del = 0",
+            params: []
+        }
+        : {
+            sql: "m.idmenu = 0 AND m.del = 0",
+            params: []
+        };
 }
 
-function page(req) {
-  const value = Math.max(1, Number(req.query.page) || 1);
-  const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 25));
-  return { page: value, limit, offset: (value - 1) * limit };
+// ========================================
+// PICK WRITABLE FIELDS
+// ========================================
+
+function pick(data, fields) {
+    return Object.fromEntries(
+        fields
+            .filter(field => Object.hasOwn(data, field))
+            .map(field => [
+                field,
+                data[field] === "" ? null : data[field]
+            ])
+    );
 }
 
-function validationError(data, creating = false) {
-  const required = ["name", "link"];
-  if (creating) {
-    for (const field of required) if (data[field] === undefined || data[field] === null || String(data[field]).trim() === '') return `${field.replaceAll('_', ' ')} is required`;
-  }
-  for (const field of ["idmenu", "ord", "del"]) {
-    if (data[field] !== undefined && data[field] !== null && data[field] !== '' && !Number.isFinite(Number(data[field]))) return `${field.replaceAll('_', ' ')} must be a number`;
-  }
-  if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(data.email))) return 'Enter a valid email address';
-  
-  return null;
+// ========================================
+// JOINS
+// ========================================
+
+function joins() {
+    return `
+        LEFT JOIN tbl_menu mm
+            ON mm.id = m.idmenu
+            AND mm.del = 0
+
+        LEFT JOIN tbl_user u
+            ON u.id = m.added_by
+    `;
 }
 
-export async function list(req, res) {
-  const pagination = page(req);
-  const result = await model.list({ ...pagination, variant: variant(req), userId: req.user.id, search: String(req.query.search || '') });
-  ok(res, result.rows, 'Menu records loaded', { pagination: { page: pagination.page, limit: pagination.limit, total: result.total, pages: Math.ceil(result.total / pagination.limit) } });
+// ========================================
+// SEARCH AND WHERE
+// ========================================
+
+function whereFor(variant, userId, search = "") {
+    const current = scope(variant, userId);
+
+    const conditions = current.sql
+        ? [current.sql]
+        : [];
+
+    const params = [...current.params];
+
+    if (search && SEARCHABLE.length) {
+        conditions.push(
+            "(" +
+            SEARCHABLE
+                .map(field => `${field} LIKE ?`)
+                .join(" OR ") +
+            ")"
+        );
+
+        params.push(
+            ...SEARCHABLE.map(() => `%${search}%`)
+        );
+    }
+
+    return {
+        sql: conditions.length
+            ? " WHERE " + conditions.join(" AND ")
+            : "",
+        params
+    };
 }
 
-export async function view(req, res) {
-  const record = await model.getById(req.params.id, variant(req), req.user.id);
-  if (!record) return fail(res, 404, 'Menu not found');
-  ok(res, record, 'Menu loaded');
+// ========================================
+// LIST MENUS
+// ========================================
+
+export async function list({
+    variant,
+    userId,
+    search = "",
+    limit = 25,
+    offset = 0
+}) {
+    const where = whereFor(
+        variant,
+        userId,
+        search.trim()
+    );
+
+    const safeLimit = Math.min(
+        100,
+        Math.max(1, Number(limit) || 25)
+    );
+
+    const safeOffset = Math.max(
+        0,
+        Number(offset) || 0
+    );
+
+    const [count, rows] = await Promise.all([
+        query(
+            `
+            SELECT COUNT(*) AS total
+            FROM tbl_menu m
+            ${where.sql}
+            `,
+            where.params
+        ),
+
+        query(
+            `
+            SELECT ${SELECT_COLUMNS}
+            FROM tbl_menu m
+            ${joins()}
+            ${where.sql}
+            ORDER BY m.id DESC
+            LIMIT ${safeLimit}
+            OFFSET ${safeOffset}
+            `,
+            where.params
+        )
+    ]);
+
+    return {
+        rows,
+        total: Number(count[0].total)
+    };
 }
 
-export async function create(req, res) {
-  const currentVariant = variant(req);
-  const data = { ...(req.body || {}) };
-  
-  const error = validationError(data, true);
-  if (error) return fail(res, 400, error);
-  if (data.ord === undefined || data.ord === '') data.ord = 0;
-  if (data.icon === undefined) data.icon = '';
-  Object.assign(data, { idmenu: currentVariant === 'primary' ? 0 : data.idmenu, del: 0, added_by: req.user.id });
-  if (currentVariant === 'secondary' && (!Number.isInteger(Number(data.idmenu)) || Number(data.idmenu) <= 0)) return fail(res, 400, 'A valid parent menu is required');
-  const result = await model.create(data);
-  if (!result.id) return fail(res, 400, 'No editable fields were supplied');
-  ok(res, result, 'Menu created');
-}
+// ========================================
+// GET MENU BY ID
+// ========================================
 
-
-export async function update(req, res) {
-  const currentVariant = variant(req);
-
-  const existing = await model.getById(
-    req.params.id,
-    currentVariant,
-    req.user.id
-  );
-
-  if (!existing) {
-    return fail(res, 404, 'Menu not found');
-  }
-
-  const data = {
-    ...(req.body || {}),
-    idmenu:
-      currentVariant === 'primary'
-        ? 0
-        : req.body?.idmenu
-  };
-
-  const error = validationError(data, false);
-
-  if (error) {
-    return fail(res, 400, error);
-  }
-
-  if (
-    currentVariant === 'secondary' &&
-    (!Number.isInteger(Number(data.idmenu)) ||
-      Number(data.idmenu) <= 0)
-  ) {
-    return fail(res, 400, 'A valid parent menu is required');
-  }
-
-  const result = await model.update(
-    req.params.id,
-    data,
-    currentVariant,
-    req.user.id
-  );
-
-  ok(res, result, 'Menu updated');
-}
-
-
-export async function remove(id, variant, userId) {
+export async function getById(id, variant, userId) {
     const current = scope(variant, userId);
 
     const where = current.sql
         ? ` WHERE m.id = ? AND ${current.sql}`
         : " WHERE m.id = ?";
 
+    const rows = await query(
+        `
+        SELECT ${SELECT_COLUMNS}
+        FROM tbl_menu m
+        ${joins()}
+        ${where}
+        LIMIT 1
+        `,
+        [
+            id,
+            ...current.params
+        ]
+    );
+
+    return rows[0] || null;
+}
+
+// ========================================
+// CREATE MENU
+// ========================================
+
+export async function create(data) {
+    const values = pick(data, CREATE_FIELDS);
+
+    const fields = Object.keys(values);
+
+    if (!fields.length) {
+        return { id: null };
+    }
+
+    const [result] = await pool.execute(
+        `
+        INSERT INTO tbl_menu
+        (
+            ${fields.map(field => `\`${field}\``).join(",")}
+        )
+        VALUES
+        (
+            ${fields.map(() => "?").join(",")}
+        )
+        `,
+        Object.values(values)
+    );
+
+    return {
+        id: result.insertId
+    };
+}
+
+// ========================================
+// UPDATE MENU
+// ========================================
+
+export async function update(id, data, variant, userId) {
+    const values = pick(data, WRITABLE);
+
+    const fields = Object.keys(values);
+
+    if (!fields.length) {
+        return { affectedRows: 0 };
+    }
+
+    const current = scope(variant, userId);
+
     const [result] = await pool.execute(
         `
         UPDATE tbl_menu AS m
-        SET m.del = 1
-        ${where}
+        SET ${fields
+            .map(field => `\`${field}\` = ?`)
+            .join(", ")}
+        WHERE m.id = ?
+        AND ${current.sql}
         `,
-        [id, ...current.params]
+        [
+            ...Object.values(values),
+            id,
+            ...current.params
+        ]
+    );
+
+    return {
+        affectedRows: result.affectedRows
+    };
+}
+
+// ========================================
+// SOFT DELETE
+// ========================================
+
+export async function remove(id, variant, userId) {
+    const current = scope(variant, userId);
+
+    const [result] = await pool.execute(
+        `
+        UPDATE tbl_menu AS m
+        SET del = 1
+        WHERE m.id = ?
+        AND ${current.sql}
+        `,
+        [
+            id,
+            ...current.params
+        ]
     );
 
     return {
