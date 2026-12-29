@@ -51,20 +51,82 @@ export async function create(req, res) {
   ok(res, result, 'Menu created');
 }
 
+// export async function update(req, res) {
+//   const currentVariant = variant(req);
+//   const existing = await model.getById(req.params.id, currentVariant, req.user.id);
+//   if (!existing) return fail(res, 404, 'Menu not found');
+//   const data = { ...(req.body || {}), ...{ idmenu: currentVariant === 'primary' ? 0 : data.idmenu } };
+//   const error = validationError(data, false);
+//   if (error) return fail(res, 400, error);
+//   if (currentVariant === 'secondary' && (!Number.isInteger(Number(data.idmenu)) || Number(data.idmenu) <= 0)) return fail(res, 400, 'A valid parent menu is required');
+//   const result = await model.update(req.params.id, data, currentVariant, req.user.id);
+//   ok(res, result, 'Menu updated');
+// }
+
+
 export async function update(req, res) {
   const currentVariant = variant(req);
-  const existing = await model.getById(req.params.id, currentVariant, req.user.id);
-  if (!existing) return fail(res, 404, 'Menu not found');
-  const data = { ...(req.body || {}), ...{ idmenu: currentVariant === 'primary' ? 0 : data.idmenu } };
+
+  const existing = await model.getById(
+    req.params.id,
+    currentVariant,
+    req.user.id
+  );
+
+  if (!existing) {
+    return fail(res, 404, 'Menu not found');
+  }
+
+  const data = {
+    ...(req.body || {}),
+    idmenu:
+      currentVariant === 'primary'
+        ? 0
+        : req.body?.idmenu
+  };
+
   const error = validationError(data, false);
-  if (error) return fail(res, 400, error);
-  if (currentVariant === 'secondary' && (!Number.isInteger(Number(data.idmenu)) || Number(data.idmenu) <= 0)) return fail(res, 400, 'A valid parent menu is required');
-  const result = await model.update(req.params.id, data, currentVariant, req.user.id);
+
+  if (error) {
+    return fail(res, 400, error);
+  }
+
+  if (
+    currentVariant === 'secondary' &&
+    (!Number.isInteger(Number(data.idmenu)) ||
+      Number(data.idmenu) <= 0)
+  ) {
+    return fail(res, 400, 'A valid parent menu is required');
+  }
+
+  const result = await model.update(
+    req.params.id,
+    data,
+    currentVariant,
+    req.user.id
+  );
+
   ok(res, result, 'Menu updated');
 }
 
-export async function remove(req, res) {
-  const result = await model.remove(req.params.id, variant(req), req.user.id);
-  if (!result.affectedRows) return fail(res, 404, 'Menu not found');
-  ok(res, result, 'Menu moved to deleted');
+
+export async function remove(id, variant, userId) {
+    const current = scope(variant, userId);
+
+    const where = current.sql
+        ? ` WHERE m.id = ? AND ${current.sql}`
+        : " WHERE m.id = ?";
+
+    const [result] = await pool.execute(
+        `
+        UPDATE tbl_menu AS m
+        SET m.del = 1
+        ${where}
+        `,
+        [id, ...current.params]
+    );
+
+    return {
+        affectedRows: result.affectedRows
+    };
 }
