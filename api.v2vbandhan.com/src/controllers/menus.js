@@ -82,7 +82,7 @@ export async function update(req, res) {
     idmenu:
       currentVariant === 'primary'
         ? 0
-        : req.body?.idmenu
+       : req.body?.idmenu ?? existing.idmenu
   };
 
   const error = validationError(data, false);
@@ -110,23 +110,16 @@ export async function update(req, res) {
 }
 
 
-export async function remove(id, variant, userId) {
-    const current = scope(variant, userId);
+export async function remove(req, res) {
+  const result = await model.remove(
+    req.params.id,
+    variant(req),
+    req.user.id
+  );
 
-    const where = current.sql
-        ? ` WHERE m.id = ? AND ${current.sql}`
-        : " WHERE m.id = ?";
+  if (!result.affectedRows) {
+    return fail(res, 404, 'Menu not found');
+  }
 
-    const [result] = await pool.execute(
-        `
-        UPDATE tbl_menu AS m
-        SET m.del = 1
-        ${where}
-        `,
-        [id, ...current.params]
-    );
-
-    return {
-        affectedRows: result.affectedRows
-    };
+  ok(res, result, 'Menu deleted successfully');
 }
