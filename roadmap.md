@@ -112,5 +112,6 @@
 - [x] Add Member no longer fails when no photos are attached (empty photo list stored instead of NULL); same fix for Local Leads.
 - [x] Blank required database fields now return a named "… is required" message instead of "Server error" on every form.
 - [x] Add User requires Gender; blank dates keep the stored/default value.
-- [ ] Owner to upload the changed API files and restart, then retry Add Member (not verified live).
+- [x] Owner confirmed API upload and restart on 2026-12-30 at 05:53 UTC.
+- [ ] Restore live API availability and retry Add Member — after the confirmed restart, `/api/health` and unauthenticated PIN lookup both returned an HTML HTTP 500 page; requires the latest server Node log to identify the cause, then authorized save/reopen verification.
 - [x] Restore the project's Users model from the owner's uploaded live `users.js`, replacing the incorrect Tags copy; verify user list/detail/create/edit/delete targeting with isolated tests.
