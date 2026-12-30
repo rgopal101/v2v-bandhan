@@ -107,3 +107,10 @@
 - [x] Verify focused PIN tests and script syntax — 18 PIN/address API tests passed, Node script syntax passed, application typecheck and build entry clean.
 - [x] Limit the setup stop to cities linked to India; conflicts in other countries (owner's run showed city 163962 "tests", country 8, no state) are reported as a note and left unchanged.
 - [x] Upload the updated API folder and rerun `setup:pincodes` — owner's run succeeded on 2026-12-30.
+
+## Server errors on save (2026-12-30)
+- [x] Add Member no longer fails when no photos are attached (empty photo list stored instead of NULL); same fix for Local Leads.
+- [x] Blank required database fields now return a named "… is required" message instead of "Server error" on every form.
+- [x] Add User requires Gender; blank dates keep the stored/default value.
+- [ ] Owner to upload the changed API files and restart, then retry Add Member (not verified live).
+- [ ] The project's `api.v2vbandhan.com/src/models/users.js` holds Tags code (overwritten in commit 6494da7) while the live server runs a different, working Users file. Needs the live file from the owner; do not upload the project's copy over it.

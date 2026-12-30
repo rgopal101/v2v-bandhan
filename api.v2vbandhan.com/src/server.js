@@ -11,6 +11,7 @@ import auth from './routes/auth.js';
 import publicRoutes from './routes/public.js';
 import admin from './routes/admin.js';
 import { corsOrigins } from './utils/cors.js';
+import { requiredFieldMessage } from './utils/db-errors.js';
 dotenv.config();
 const app=express();
 app.use(helmet({crossOriginResourcePolicy:{policy:'cross-origin'}}));
@@ -34,6 +35,8 @@ app.get('*',(req,res)=>res.sendFile(path.join(distPath,'index.html'), err=>{ if(
 app.use((req,res)=>res.status(404).json({status:false,message:'API route not found'}));
 app.use((err,req,res,next)=>{
  console.error(err);
+ const required=requiredFieldMessage(err);
+ if(required) return res.status(400).json({success:false,status:false,message:required,data:null});
  res.status(err.status||500).json({status:false,message:process.env.NODE_ENV==='production'?'Server error':err.message||'Server error'});
 });
 const port=Number(process.env.PORT||5000);

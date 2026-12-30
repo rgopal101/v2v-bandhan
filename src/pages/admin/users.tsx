@@ -109,6 +109,7 @@ export default function AdminUsersPage({ mode = "list" }: { mode?: Mode }) {
       if (!form.full_name.trim()) throw new Error("Full name is required");
       if (!form.email.trim()) throw new Error("Email is required");
       if (!form.uname.trim()) throw new Error("Uname is required");
+      if (!String(form.id_gender ?? "").trim()) throw new Error("Gender is required");
 
       if (!editing && form.new_password.length < 8) {
         throw new Error("Login password must be at least 8 characters");
@@ -289,6 +290,7 @@ export default function AdminUsersPage({ mode = "list" }: { mode?: Mode }) {
 
       <AdminField
         label="Gender"
+        required
         value={form.id_gender}
         onChange={value => setField("id_gender", value)}
         options={genderOptions.data ?? []}

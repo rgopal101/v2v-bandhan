@@ -12,6 +12,11 @@ function page(req) {
   return { page: value, limit, offset: (value - 1) * limit };
 }
 
+// Joining date, birth date and gender cannot be stored empty; a blank keeps the stored/default value.
+function blankDatesKeepStored(data, fields = ['doj', 'dob']) {
+  for (const field of fields) if (data[field] === '' || data[field] === null) delete data[field];
+}
+
 function validationError(data, creating = false) {
   const required = ["full_name", "email", "uname"];
   if (creating) {
@@ -45,6 +50,8 @@ export async function create(req, res) {
   if (password.length < 8) return fail(res, 400, 'A login password of at least 8 characters is required');
   const error = validationError(data, true);
   if (error) return fail(res, 400, error);
+  if (data.id_gender === undefined || data.id_gender === null || data.id_gender === '') return fail(res, 400, 'Gender is required');
+  blankDatesKeepStored(data);
   if (data.active_status === undefined || data.active_status === '') data.active_status = 1;
   if (data.with_otp === undefined || data.with_otp === '') data.with_otp = 'Yes';
   Object.assign(data, { del_status: 0, added_by: req.user.id, pass: await bcrypt.hash(password, 12) });
@@ -60,6 +67,7 @@ export async function update(req, res) {
   const data = { ...(req.body || {}), ...{} };
   const error = validationError(data, false);
   if (error) return fail(res, 400, error);
+  blankDatesKeepStored(data, ['doj', 'dob', 'id_gender']);
   const result = await model.update(req.params.id, data, currentVariant, req.user.id);
   ok(res, result, 'User updated');
 }

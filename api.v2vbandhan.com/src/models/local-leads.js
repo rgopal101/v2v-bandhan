@@ -42,6 +42,8 @@ export async function getById(id, variant, userId) {
 
 export async function create(data) {
   const values = pick(data, CREATE_FIELDS);
+  // gallery_photos is NOT NULL; a new lead starts with an empty list, never NULL.
+  if (values.gallery_photos == null) values.gallery_photos = '';
   const fields = Object.keys(values);
   if (!fields.length) return { id: null };
   const [result] = await pool.execute(`INSERT INTO tbl_profiles_follow (${fields.map(field => `\`${field}\``).join(',')}) VALUES (${fields.map(() => '?').join(',')})`, Object.values(values));
@@ -50,6 +52,7 @@ export async function create(data) {
 
 export async function update(id, data, variant, userId) {
   const values = pick(data, WRITABLE);
+  if (Object.hasOwn(values, 'gallery_photos') && values.gallery_photos == null) values.gallery_photos = '';
   const fields = Object.keys(values);
   if (!fields.length) return { affectedRows: 0 };
   const current = scope(variant, userId);
