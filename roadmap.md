@@ -98,6 +98,11 @@
 - [x] Add authenticated PIN search, verified directory setup and server-side selection validation without replacing cities or members.
 - [x] Integrate debounced permanent/ancestral autocomplete, field clearing and source-backed fill in Add/Edit Member.
 - [x] Verify PIN rules, API authorization, and desktop/mobile save/reopen — 99 website tests and isolated browser workflows passed; member/PIN API tests passed.
-- [x] Run PIN directory setup on the live server — owner confirmed `setup:pincodes` completed on 2026-12-30; not independently inspected.
+- [ ] Complete PIN directory setup on the live server — latest owner run on 2026-12-30 failed location preflight, superseding the earlier completion report; awaits exact conflicting IDs from updated diagnostics.
 - [ ] Restart the API, upload the updated website if needed, and verify signed-in PIN lookup and member save/reopen — requires owner deployment confirmation and authorized access.
 - [ ] Supply authentic block/sub-district hierarchy — not included in the postal directory snapshot; no fabricated mappings.
+
+# PIN setup failure diagnostics
+- [x] Separate missing India/states from conflicting city links, report exact IDs, and provide a read-only check without automatic record repair.
+- [x] Verify focused PIN tests and script syntax — 18 PIN/address API tests passed, Node script syntax passed, application typecheck and build entry clean.
+- [ ] Resolve live location conflicts and rerun setup — requires owner diagnostic output and verified server records; no guessed ID changes.

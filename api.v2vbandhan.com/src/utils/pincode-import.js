@@ -1,4 +1,24 @@
 export const normalizeName=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'');
+// Read-only preflight: do not repair foreign IDs by matching names or numbers.
+export async function checkPinLocationLinks(conn){
+ const [countries]=await conn.execute("SELECT id FROM tbl_country WHERE LOWER(TRIM(name))='india' AND del=0");
+ if(countries.length!==1)throw new Error(`Expected exactly one active India country; found ${countries.length}. No location IDs were changed.`);
+ const [states]=await conn.execute('SELECT id,name FROM tbl_state WHERE country_id=?',[countries[0].id]);
+ if(!states.length)throw new Error(`No states reference India country ID ${countries[0].id}. Verify tbl_state.country_id against tbl_country.id. No location IDs were changed.`);
+ const [bad]=await conn.execute(`SELECT c.id AS city_id,c.name AS city_name,c.state_id,c.country_id,
+ s.country_id AS state_country_id,
+ CASE WHEN s.id IS NULL THEN 'missing state'
+ WHEN co.id IS NULL THEN 'missing country'
+ ELSE 'state/city country mismatch' END AS problem
+ FROM tbl_city c LEFT JOIN tbl_state s ON s.id=c.state_id
+ LEFT JOIN tbl_country co ON co.id=c.country_id
+ WHERE s.id IS NULL OR co.id IS NULL OR s.country_id IS NULL OR s.country_id<>c.country_id
+ ORDER BY c.id LIMIT 20`);
+ if(bad.length)throw new Error(`Existing city links conflict (first ${bad.length}, ordered by city ID):\n${bad.map(r=>`city_id=${r.city_id}, city=${JSON.stringify(r.city_name)}, state_id=${r.state_id}, city_country_id=${r.country_id}, state_country_id=${r.state_country_id ?? 'NULL'}: ${r.problem}`).join('\n')}\nThis check covers all countries. Verify these IDs in tbl_city, tbl_state and tbl_country before correcting anything; do not delete cities, re-import over populated tables, or disable checks. No city or member rows changed.`);
+ const [count]=await conn.execute('SELECT COUNT(*) AS total FROM tbl_city');
+ if(!Number(count[0].total))throw new Error('City table is empty. Verify country/state IDs before importing the supplied tbl_city.sql; do not overwrite populated tables.');
+ return {countryId:countries[0].id,states};
+}
 export function pinRecord(row,states){
  const pincode=String(row.Pincode||row.pincode||'').trim(),office_name=String(row.OfficeName||row.office_name||'').trim();
  if(!/^[1-9]\d{5}$/.test(pincode)||!office_name) return null;
