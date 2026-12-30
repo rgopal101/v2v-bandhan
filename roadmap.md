@@ -98,12 +98,12 @@
 - [x] Add authenticated PIN search, verified directory setup and server-side selection validation without replacing cities or members.
 - [x] Integrate debounced permanent/ancestral autocomplete, field clearing and source-backed fill in Add/Edit Member.
 - [x] Verify PIN rules, API authorization, and desktop/mobile save/reopen — 99 website tests and isolated browser workflows passed; member/PIN API tests passed.
-- [ ] Complete PIN directory setup on the live server — latest owner run on 2026-12-30 failed location preflight, superseding the earlier completion report; awaits exact conflicting IDs from updated diagnostics.
-- [ ] Restart the API, upload the updated website if needed, and verify signed-in PIN lookup and member save/reopen — requires owner deployment confirmation and authorized access.
+- [x] Complete PIN directory setup on the live server — owner's 2026-12-30 run imported 157,069 unique post offices; 54 source rows still need explicit state matching and 1 non-Indian city row was left unchanged.
+- [ ] Restart the API, upload the updated website if needed, and verify signed-in PIN lookup and member save/reopen — the directory is installed, but the running API still returned "Member not found" for PIN 828115 before this run; requires a restart and authorized access.
 - [ ] Supply authentic block/sub-district hierarchy — not included in the postal directory snapshot; no fabricated mappings.
 
 # PIN setup failure diagnostics
 - [x] Separate missing India/states from conflicting city links, report exact IDs, and provide a read-only check without automatic record repair.
 - [x] Verify focused PIN tests and script syntax — 18 PIN/address API tests passed, Node script syntax passed, application typecheck and build entry clean.
 - [x] Limit the setup stop to cities linked to India; conflicts in other countries (owner's run showed city 163962 "tests", country 8, no state) are reported as a note and left unchanged.
-- [ ] Upload the updated API folder and rerun `setup:pincodes` — awaits owner run and its output.
+- [x] Upload the updated API folder and rerun `setup:pincodes` — owner's run succeeded on 2026-12-30.
