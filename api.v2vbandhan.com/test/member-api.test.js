@@ -12,6 +12,7 @@ const execute=async(sql,args=[])=>{
  if(sql.startsWith('SELECT id,full_name'))return[[{id:7,full_name:'Admin'}]];
  if(sql.includes('FROM tbl_perm'))return[[{name:'Master Admin',idtp:1,del:0}]];
  if(sql.includes('AS tag_type'))return[tags];
+ if(sql.includes('FROM tbl_india_pincode'))return[[{id:101,pincode:args[1],office_name:'Office A',district_name:'New Delhi',state_id:3,city_id:null}]];
  if(sql.startsWith('SELECT c.id'))return[[{id:5}]];
  if(sql.startsWith('SELECT id FROM tbl_member WHERE'))return[[{id:12}]];
  if(sql.startsWith('SELECT `id`')&&sql.includes('FROM tbl_member'))return[[{id:12,id_user:1,first_name:'Test',religion:8}]];
@@ -50,4 +51,10 @@ test('member edits preserve account links even if a caller sends zero',async()=>
  const update=calls.find(call=>call.sql.startsWith('UPDATE tbl_member SET'));
  assert.ok(update);assert.ok(!update.sql.includes('id_user'));
  assert.ok(calls.some(call=>call.sql.startsWith('SELECT id FROM tbl_member')&&call.sql.includes('FOR UPDATE')));
+});
+
+test('PIN-backed member create persists office metadata in the member transaction',async()=>{
+ calls.length=0;events.length=0;const data=input();Object.assign(data.details,{address_version:2,residence_type:'india',locality_type:'village',ancestral_same:1});Object.assign(data.details.addresses[0],{postal_code:'110001',pin_location_id:'101',office_name:'Wrong client office',district:'Wrong client district',privacy:'interest'});
+ const r=await fetch(`${base}/members`,{method:'POST',headers,body:JSON.stringify(data)});assert.equal(r.status,200);assert.deepEqual(events,['begin','commit','release']);
+ const insert=calls.find(c=>c.sql.startsWith('INSERT INTO tbl_member_addresses'));assert.ok(insert.sql.includes('pin_location_id'));assert.ok(insert.args.includes('Office A'));assert.ok(insert.args.includes('New Delhi'));assert.ok(!insert.args.includes('Wrong client district'));
 });

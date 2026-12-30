@@ -47,3 +47,6 @@ export function deleteMember(id: string | number) {
 
 export type MemberOptions = Record<string, MemberChoice[]>;
 export async function memberOptions(): Promise<MemberOptions> {return (await adminResponse<MemberOptions>("/admin/members/options")).data;}
+
+export type PinLocation = {id:number;pincode:string;office_name:string;office_type:string;delivery_status:string;village_name:string|null;block_name:string|null;sub_district_name:string|null;district_name:string;state_name:string;state_id:number|null;city_id:number|null};
+export async function memberPinLocations(pincode:string) {return (await adminResponse<PinLocation[]>(`/admin/members/pincodes?${new URLSearchParams({pincode})}`)).data;}

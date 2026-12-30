@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {emptyDetails,restoreDetails,synchronizedDetails} from '@/lib/member-details';
-import {familyAddressErrors,syncFamilyAddresses} from '@/lib/member-address';
+import {familyAddressErrors,syncFamilyAddresses,changeAddressPin,selectAddressPin} from '@/lib/member-address';
 function indian(locality='village') {const d=emptyDetails();d.locality_type=locality;d.addresses[0]={...d.addresses[0],line1:'Home',country:'1',state:'2',city:'3',postal_code:'110001',village:'Village',block:'Block',sub_district:'Sub district',district:'District'};return d;}
 describe('family address rules',()=>{
  it('defaults to India and same ancestral roots, with accepted-interest privacy',()=>{const d=emptyDetails();expect(d.residence_type).toBe('india');expect(d.ancestral_same).toBe(true);expect(d.addresses[0].privacy).toBe('interest');expect(familyAddressErrors(d).locality_type).toBeDefined();});
@@ -10,4 +10,10 @@ describe('family address rules',()=>{
  it('accepts all three privacy options and rejects an unknown one',()=>{const d=indian();for(const privacy of ['interest','private','premium']){d.addresses[0].privacy=privacy;expect(familyAddressErrors(d)).toEqual({});}d.addresses[0].privacy='public';expect(familyAddressErrors(d)['permanent.privacy']).toBeDefined();});
  it('stores a same-ancestral reference and retains unrelated working ID',()=>{const d=indian();d.addresses[1].id='8';d.addresses.push({...d.addresses[0],kind:'ancestral',id:'9'});const prepared=synchronizedDetails(d);expect(prepared.addresses.map(a=>a.kind)).toEqual(['permanent','working']);expect(prepared.addresses[1].id).toBe('8');});
  it('retains different ancestral ID and restores saved family flags',()=>{const d=indian();d.ancestral_same=false;d.addresses.push({...d.addresses[0],kind:'ancestral',id:'9'});expect(syncFamilyAddresses(d).addresses[2].id).toBe('9');expect(restoreDetails({...d,ancestral_same:0}).ancestral_same).toBe(false);expect(restoreDetails({}).address_version).toBe(0);});
+});
+
+describe('PIN-backed addresses',()=>{
+ it('clears dependent fields and keeps numeric PIN as a string',()=>{const a=indian().addresses[0];a.pin_location_id='9';const next=changeAddressPin(a,'110002abc9');expect(next.postal_code).toBe('110002');for(const key of ['pin_location_id','office_name','village','block','sub_district','district','state','city'])expect(next[key]).toBe('');expect(next.line1).toBe('Home');});
+ it('populates only available directory fields without inventing block or city',()=>{const a=selectAddressPin(indian().addresses[0],{id:9,pincode:'110001',office_name:'Example Office',office_type:'SO',delivery_status:'Delivery',village_name:null,block_name:null,sub_district_name:null,district_name:'New Delhi',state_name:'Delhi',state_id:2,city_id:null});expect(a.office_name).toBe('Example Office');expect(a.village).toBe('');expect(a.block).toBe('');expect(a.city).toBe('');expect(a.state).toBe('2');expect(a.pin_location_id).toBe('9');});
+ it('requires PIN selection but not fabricated missing block/sub-district',()=>{const d=indian();d.address_version=2;Object.assign(d.addresses[0],{block:'',sub_district:'',village:'',pin_location_id:'9',office_name:'Office'});expect(familyAddressErrors(d)).toEqual({});d.addresses[0].pin_location_id='';expect(familyAddressErrors(d)['permanent.pin_location_id']).toBeDefined();});
 });

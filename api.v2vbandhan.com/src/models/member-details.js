@@ -1,6 +1,6 @@
 import {pool} from '../db.js';
 const tables={addresses:'tbl_member_addresses',education:'tbl_member_education',occupations:'tbl_member_occupations'};
-const columns={addresses:['kind','line1','line2','country','state','city','postal_code','village','block','sub_district','district','area','visa_status','privacy'],education:['level','category','course','university','status','passing_year','total_marks','obtained_marks','grade','percentage'],occupations:['type','designation','department','joining_date','organization','income','business_name','business_category','land_details','land_ownership','study_details','details']};
+const columns={addresses:['kind','line1','line2','country','state','city','postal_code','pin_location_id','office_name','village','block','sub_district','district','area','visa_status','privacy'],education:['level','category','course','university','status','passing_year','total_marks','obtained_marks','grade','percentage'],occupations:['type','designation','department','joining_date','organization','income','business_name','business_category','land_details','land_ownership','study_details','details']};
 export async function getDetails(conn,id) {
  const [meta]=await conn.execute('SELECT * FROM tbl_member_details WHERE profile_id=?',[id]);
  const result={...(meta[0] || {})};

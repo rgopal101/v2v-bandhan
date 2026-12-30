@@ -3,6 +3,8 @@ import { fail, ok } from '../utils/http.js';
 import { memberOptions } from '../utils/member-options.js';
 import { normalizeDetails, detailsError, religionKind } from '../utils/member-validation.js';
 import { query } from '../db.js';
+import {applyPinLocations} from '../utils/pincode-validation.js';
+import {get as getPinLocation} from '../models/india-pincodes.js';
 
 function variant(req) {
   return 'members';
@@ -95,6 +97,8 @@ async function prepareDetails(data,existing) {
  const previous=existing?await model.detailsById(existing.id):{};
  if(!existing&&!data.details.addresses) return {error:'Permanent and working addresses are required'};
  const details=normalizeDetails({...previous,...data.details},options,religion.name);
+ const pinError=await applyPinLocations(details,getPinLocation);
+ if(pinError)return {error:pinError};
  const error=detailsError(details,options);
  if(error) return {error};
  const sectKey={muslim:'muslim_sect',sikh:'sikh_sect',jain:'jain_sect',christian:'christian_denomination',buddhist:'buddhist_sect'}[religionKind(religion.name)];

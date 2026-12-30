@@ -1,7 +1,7 @@
 import { familyAddressErrors, syncFamilyAddresses } from './member-address';
 export type DetailRow = Record<string, string>;
 export type MemberDetails = { address_version: number; residence_type: string; locality_type: string; ancestral_same: boolean; varna: string; sect: string; caste_text: string; sub_caste_text: string; gotra: string; shakha: string; kundli_required: boolean; same_address: boolean; addresses: DetailRow[]; education: DetailRow[]; occupations: DetailRow[] };
-export const blankAddress = (kind: string): DetailRow => ({ kind, line1: '', line2: '', country: '', state: '', city: '', postal_code: '', village:'', block:'', sub_district:'', district:'', area:'', visa_status:'', privacy:'interest' });
+export const blankAddress = (kind: string): DetailRow => ({ kind, line1: '', line2: '', country: '', state: '', city: '', postal_code: '', pin_location_id:'', office_name:'', village:'', block:'', sub_district:'', district:'', area:'', visa_status:'', privacy:'interest' });
 export const emptyDetails = (): MemberDetails => ({address_version:1,residence_type:'india',locality_type:'',ancestral_same:true,varna:'',sect:'',caste_text:'',sub_caste_text:'',gotra:'',shakha:'',kundli_required:false,same_address:true,addresses:[blankAddress('permanent'),blankAddress('working')],education:[],occupations:[]});
 export function restoreDetails(value: unknown): MemberDetails {
  const d=(value || {}) as Partial<MemberDetails>;

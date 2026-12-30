@@ -26,3 +26,5 @@
 - Member gallery files live outside the public web root in the existing external API; serve private images only through authenticated admin handlers and synchronize the main profile path in member-locked transactions to preserve privacy and a single main image.
 
 - Member records and gallery ownership use `tbl_member.id`; related tables keep their existing `profile_id` columns with verified foreign-key rebinding, so generated member IDs never become account IDs or silently attach another profile’s details.
+
+- Indian PIN locations use a dedicated authenticated API and verified directory import in the external API; preserve city/member IDs, refuse equivalent-table conflicts, and validate saved PIN/post-office/state combinations against database rows to prevent fabricated mappings.

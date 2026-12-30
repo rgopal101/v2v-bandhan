@@ -93,3 +93,10 @@
 - [x] Verify conditional fields, privacy, retained IDs, and desktop/mobile save/reopen using isolated data — 96 website tests, 32 member API tests and desktop/mobile browser workflows passed.
 - [ ] Connect real Indian PIN/village/block/sub-district dataset — owner confirmed unavailable; real data source required, manual entry explicitly offered, no dummy locations.
 - [ ] Deploy updated API, run address setup, upload website and verify live saving — requires owner Plesk/account access.
+
+# PIN directory integration
+- [x] Add authenticated PIN search, verified directory setup and server-side selection validation without replacing cities or members.
+- [x] Integrate debounced permanent/ancestral autocomplete, field clearing and source-backed fill in Add/Edit Member.
+- [x] Verify PIN rules, API authorization, and desktop/mobile save/reopen — 99 website tests and isolated browser workflows passed; member/PIN API tests passed.
+- [ ] Inspect and deploy on the live database — requires owner Plesk access; no connection available here.
+- [ ] Supply authentic block/sub-district hierarchy — not included in the postal directory snapshot; no fabricated mappings.
