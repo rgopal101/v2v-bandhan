@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,9 +12,28 @@ import { listStates, createState, updateState, deleteState } from "@/services/st
 type Mode = "list" | "add";
 type FormState = Record<string, string>;
 
-const emptyForm: FormState = {"name": "", "country_id": "", "country_code": "", "type": "", "timezone": "", "latitude": "", "longitude": ""};
-const columns: AdminColumn[] = [{"key": "name", "label": "State"}, {"key": "country_id", "label": "Country ID"}, {"key": "country_code", "label": "Country code"}, {"key": "type", "label": "Type"}, {"key": "timezone", "label": "Timezone"}];
-const detailFields: AdminColumn[] = [...columns, ...[{"key": "latitude", "label": "Latitude"}, {"key": "longitude", "label": "Longitude"}]];
+const emptyForm: FormState = {
+  "name": "",
+  "country_id": "",
+  "country_code": "",
+  "type": "",
+  "timezone": "",
+  "latitude": "",
+  "longitude": ""
+};
+
+const columns: AdminColumn[] = [
+  { "key": "id", "label": "ID" },
+  { "key": "name", "label": "State" },
+  { "key": "country_id", "label": "Country ID" },
+  { "key": "country_code", "label": "Country code" },
+  { "key": "type", "label": "Type" },
+
+  { "key": "timezone", "label": "Timezone" }
+];
+
+const detailFields: AdminColumn[] = [...columns,  { "key": "latitude", "label": "Latitude" },
+  { "key": "longitude", "label": "Longitude" },];
 
 export default function AdminStatesPage({ mode = "list" }: { mode?: Mode }) {
   const queryClient = useQueryClient();
@@ -60,38 +80,83 @@ export default function AdminStatesPage({ mode = "list" }: { mode?: Mode }) {
     onError: error => Swal.fire({ icon: "error", title: "Delete failed", text: error instanceof Error ? error.message : "Request failed" }),
   });
 
-  function setField(field: string, value: string) { setForm(current => ({ ...current, [field]: value })); }
-  function openAdd() { setEditing(null); setForm(emptyForm); setFormError(""); setEditorOpen(true); }
+  function setField(field: string, value: string) {
+    setForm(current => ({ ...current, [field]: value }));
+  }
+
+  function openAdd() {
+    setEditing(null);
+    setForm(emptyForm);
+    setFormError("");
+    setEditorOpen(true);
+  }
+
   function openEdit(row: AdminRecord) {
     setForm(Object.fromEntries(Object.keys(emptyForm).map(key => [key, String(row[key] ?? "")])));
-    setEditing(row); setFormError(""); setEditorOpen(true);
+    setEditing(row);
+    setFormError("");
+    setEditorOpen(true);
   }
+
   async function confirmDelete(row: AdminRecord) {
-    const answer = await Swal.fire({ icon: "warning", title: "Delete this record?", showCancelButton: true, confirmButtonText: "Delete" });
+    const answer = await Swal.fire({
+      icon: "warning",
+      title: "Delete this record?",
+      showCancelButton: true,
+      confirmButtonText: "Delete"
+    });
     if (answer.isConfirmed) remove.mutate(row.id);
   }
 
-  const editor = editorOpen ? <AdminForm title={editing ? "Edit record" : 'Manage State'} saving={save.isPending} error={formError} onCancel={() => { setEditorOpen(false); setEditing(null); }} onSubmit={(event: FormEvent) => { event.preventDefault(); save.mutate(); }}>
-      <AdminField label="State name" value={form.name} onChange={value => setField("name", value)} required/>
-      <AdminField label="Country ID" value={form.country_id} onChange={value => setField("country_id", value)} type="number" required/>
-      <AdminField label="Country code" value={form.country_code} onChange={value => setField("country_code", value)} required/>
-      <AdminField label="Region type" value={form.type} onChange={value => setField("type", value)}/>
-      <AdminField label="Timezone" value={form.timezone} onChange={value => setField("timezone", value)}/>
-      <AdminField label="Latitude" value={form.latitude} onChange={value => setField("latitude", value)} type="number" step="any"/>
-      <AdminField label="Longitude" value={form.longitude} onChange={value => setField("longitude", value)} type="number" step="any"/>
-  </AdminForm> : undefined;
+  const editor = editorOpen ? (
+    <AdminForm
+      title={editing ? "Edit record" : 'Manage State'}
+      saving={save.isPending}
+      error={formError}
+      onCancel={() => { setEditorOpen(false); setEditing(null); }}
+      onSubmit={(event: FormEvent) => { event.preventDefault(); save.mutate(); }}
+    >
+      <AdminField label="State name" value={form.name} onChange={value => setField("name", value)} required />
+      <AdminField label="Country ID" value={form.country_id} onChange={value => setField("country_id", value)} type="number" required />
+      <AdminField label="Country code" value={form.country_code} onChange={value => setField("country_code", value)} required />
+      <AdminField label="Region type" value={form.type} onChange={value => setField("type", value)} />
+      <AdminField label="Timezone" value={form.timezone} onChange={value => setField("timezone", value)} />
+      <AdminField label="Latitude" value={form.latitude} onChange={value => setField("latitude", value)} type="number" step="any" />
+      <AdminField label="Longitude" value={form.longitude} onChange={value => setField("longitude", value)} type="number" step="any" />
+    </AdminForm>
+  ) : undefined;
 
   return <>
     <AdminRecordList
-      title={'Manage State'} description={'Maintain states and their country relationships.'} columns={columns}
-      rows={records.data?.data ?? []} loading={records.isFetching} error={records.error instanceof Error ? records.error.message : ""}
-      search={search} onSearchChange={setSearch} onSearch={(event: FormEvent) => { event.preventDefault(); setPage(1); setAppliedSearch(search); }}
-      onRefresh={() => { void records.refetch(); }} pagination={records.data?.pagination ?? { page, limit: DEFAULT_ADMIN_PAGE_SIZE, total: 0, pages: 1 }}
-      onPageChange={setPage} onView={setViewing} onEdit={openEdit}
+      title={'Manage State'}
+      description={'Maintain states and their country relationships.'}
+      columns={columns}
+      rows={records.data?.data ?? []}
+      loading={records.isFetching}
+      error={records.error instanceof Error ? records.error.message : ""}
+      search={search}
+      onSearchChange={setSearch}
+      onSearch={(event: FormEvent) => {
+        event.preventDefault();
+        setPage(1);
+        setAppliedSearch(search);
+      }}
+      onRefresh={() => { void records.refetch(); }}
+      pagination={records.data?.pagination ?? { page, limit: DEFAULT_ADMIN_PAGE_SIZE, total: 0, pages: 1 }}
+      onPageChange={setPage}
+      onView={setViewing}
+      onEdit={openEdit}
       onDelete={confirmDelete}
       onAdd={openAdd}
       editor={editor}
     />
-    {viewing && <AdminRecordView title={'Manage State'} record={viewing} fields={detailFields} onClose={() => setViewing(null)}/>}
+    {viewing && (
+      <AdminRecordView
+        title={'Manage State'}
+        record={viewing}
+        fields={detailFields}
+        onClose={() => setViewing(null)}
+      />
+    )}
   </>;
 }

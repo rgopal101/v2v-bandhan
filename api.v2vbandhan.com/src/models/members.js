@@ -1,10 +1,50 @@
 import { pool, query } from '../db.js';
 import { getDetails, saveDetails } from './member-details.js';
+const SELECT_COLUMNS = `
+  \`id\`,\`id_user\`,\`first_name\`,\`last_name\`,
+  \`date_of_birth\`,\`gender\`,\`profile_created_by\`,
+  \`email\`,\`mobile_no\`,\`marital_status\`,
+  \`mother_tongue\`,\`religion\`,\`caste\`,\`sub_caste\`,
+  \`willing_to_marry_other_caste\`,\`highest_education\`,
+  \`additional_degree\`,\`employed_in\`,\`occupation\`,
+  \`annual_income\`,\`family_income\`,\`father_name\`,
+  \`mother_name\`,\`fathers_occupation\`,\`mothers_occupation\`,
+  \`no_of_brothers\`,\`no_of_married_brothers\`,
+  \`no_of_sisters\`,\`no_of_married_sisters\`,
+  \`family_status\`,\`address\`,\`country_living_in\`,
+  \`state_living_in\`,\`city_living_in\`,\`diet\`,
+  \`smoking_habits\`,\`drinking_habits\`,\`height\`,
+  \`weight\`,\`body_type\`,\`complexion\`,\`physical_status\`,
+  \`birth_time\`,\`birth_place\`,\`dosh_type\`,
+  \`about_profile\`,\`profile_photo\`,\`gallery_photos\`,
+  \`photo_privacy\`,\`status\`,\`featured\`,\`del\`,
+  \`added_by\`,\`created_at\`,\`updated_at\`,
 
-const SELECT_COLUMNS = '`id`,`id_user`,`first_name`,`last_name`,`date_of_birth`,`gender`,`profile_created_by`,`email`,`mobile_no`,`marital_status`,`mother_tongue`,`religion`,`caste`,`sub_caste`,`willing_to_marry_other_caste`,`highest_education`,`additional_degree`,`employed_in`,`occupation`,`annual_income`,`family_income`,`father_name`,`mother_name`,`fathers_occupation`,`mothers_occupation`,`no_of_brothers`,`no_of_married_brothers`,`no_of_sisters`,`no_of_married_sisters`,`family_status`,`address`,`country_living_in`,`state_living_in`,`city_living_in`,`diet`,`smoking_habits`,`drinking_habits`,`height`,`weight`,`body_type`,`complexion`,`physical_status`,`birth_time`,`birth_place`,`dosh_type`,`about_profile`,`profile_photo`,`gallery_photos`,`photo_privacy`,`status`,`featured`,`del`,`added_by`,`created_at`,`updated_at`';
+  (SELECT u.full_name
+   FROM tbl_user u
+   WHERE u.id = tbl_member.added_by
+   LIMIT 1) AS added_by_name,
+
+  (SELECT c.name
+   FROM tbl_country c
+   WHERE c.id = tbl_member.country_living_in
+   LIMIT 1) AS country_living_in_name,
+
+  (SELECT s.name
+   FROM tbl_state s
+   WHERE s.id = tbl_member.state_living_in
+   LIMIT 1) AS state_living_in_name,
+
+  (SELECT c.name
+   FROM tbl_city c
+   WHERE c.id = tbl_member.city_living_in
+   LIMIT 1) AS city_living_in_name
+`;
 const WRITABLE = ["id_user", "first_name", "last_name", "date_of_birth", "gender", "profile_created_by", "email", "mobile_no", "marital_status", "mother_tongue", "religion", "caste", "sub_caste", "willing_to_marry_other_caste", "highest_education", "additional_degree", "employed_in", "occupation", "annual_income", "family_income", "father_name", "mother_name", "fathers_occupation", "mothers_occupation", "no_of_brothers", "no_of_married_brothers", "no_of_sisters", "no_of_married_sisters", "family_status", "address", "country_living_in", "state_living_in", "city_living_in", "diet", "smoking_habits", "drinking_habits", "height", "weight", "body_type", "complexion", "physical_status", "birth_time", "birth_place", "dosh_type", "about_profile", "profile_photo", "gallery_photos", "photo_privacy", "status", "featured", "del"];
 const CREATE_FIELDS = [...WRITABLE, ...["added_by"]];
 const SEARCHABLE = ["first_name", "last_name", "email", "mobile_no", "profile_created_by"];
+
+
 
 function scope(variant, userId) {
   return { sql: '`del`=0', params: [] };
@@ -31,6 +71,8 @@ export async function list({ variant, userId, search = '', limit = 25, offset = 
     query(`SELECT COUNT(*) total FROM tbl_member${where.sql}`, where.params),
     query(`SELECT ${SELECT_COLUMNS} FROM tbl_member${where.sql} ORDER BY id DESC LIMIT ${limit} OFFSET ${offset}`, where.params),
   ]);
+  
+
   if(rows.length) {
     const main=await query(`SELECT * FROM tbl_member_gallery WHERE is_featured=1 AND member_id IN (${rows.map(()=>'?').join(',')})`,rows.map(row=>row.id));
     rows.forEach(row=>{row.main_image=main.find(image=>String(image.member_id)===String(row.id))||null;});

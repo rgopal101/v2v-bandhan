@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,9 +12,52 @@ import { listCountries, createCountry, updateCountry, deleteCountry } from "@/se
 type Mode = "list" | "add";
 type FormState = Record<string, string>;
 
-const emptyForm: FormState = {"name": "", "iso2": "", "iso3": "", "numeric_code": "", "phonecode": "", "capital": "", "currency": "", "currency_name": "", "currency_symbol": "", "region": "", "subregion": "", "nationality": "", "country_status": "Active"};
-const columns: AdminColumn[] = [{"key": "name", "label": "Country"}, {"key": "iso2", "label": "ISO2"}, {"key": "phonecode", "label": "Phone code"}, {"key": "capital", "label": "Capital"}, {"key": "currency", "label": "Currency"}, {"key": "country_status", "label": "Status"}];
-const detailFields: AdminColumn[] = [...columns, ...[{"key": "region", "label": "Region"}, {"key": "subregion", "label": "Subregion"}, {"key": "nationality", "label": "Nationality"}]];
+const emptyForm: FormState = {
+  "name": "",
+  "iso3": "",
+  "numeric_code": "",
+  "iso2": "",
+  "phonecode": "",
+  "capital": "",
+  "currency": "",
+  "currency_name": "",
+  "currency_symbol": "",
+  "region": "",
+  "subregion": "",
+  "nationality": "",
+  "timezones": "",
+  "latitude": "",
+  "longitude": "",
+  "emoji": "",
+  "country_status": "Active",
+  "del": "0"
+};
+
+const columns: AdminColumn[] = [
+  { "key": "id", "label": "ID" },
+  { "key": "name", "label": "Country" },
+  { "key": "iso3", "label": "ISO3" },
+  { "key": "numeric_code", "label": "Numeric code" },
+  { "key": "iso2", "label": "ISO2" },
+  { "key": "phonecode", "label": "Phone code" },
+  { "key": "capital", "label": "Capital" },
+  { "key": "currency", "label": "Currency" },
+  { "key": "currency_name", "label": "Currency name" },
+  { "key": "currency_symbol", "label": "Currency symbol" },
+  { "key": "region", "label": "Region" },
+  { "key": "subregion", "label": "Subregion" },
+  { "key": "nationality", "label": "Nationality" },
+  { "key": "timezones", "label": "Timezones" },
+];
+
+const detailFields: AdminColumn[] = [
+  ...columns,
+  { "key": "latitude", "label": "Latitude" },
+  { "key": "longitude", "label": "Longitude" },
+  { "key": "emoji", "label": "Emoji" },
+  { "key": "country_status", "label": "Status" },
+  { "key": "del", "label": "Deleted" },
+];
 
 export default function AdminCountriesPage({ mode = "list" }: { mode?: Mode }) {
   const queryClient = useQueryClient();
@@ -58,44 +102,94 @@ export default function AdminCountriesPage({ mode = "list" }: { mode?: Mode }) {
     onError: error => Swal.fire({ icon: "error", title: "Delete failed", text: error instanceof Error ? error.message : "Request failed" }),
   });
 
-  function setField(field: string, value: string) { setForm(current => ({ ...current, [field]: value })); }
-  function openAdd() { setEditing(null); setForm(emptyForm); setFormError(""); setEditorOpen(true); }
+  function setField(field: string, value: string) {
+    setForm(current => ({ ...current, [field]: value }));
+  }
+
+  function openAdd() {
+    setEditing(null);
+    setForm(emptyForm);
+    setFormError("");
+    setEditorOpen(true);
+  }
+
   function openEdit(row: AdminRecord) {
     setForm(Object.fromEntries(Object.keys(emptyForm).map(key => [key, String(row[key] ?? "")])));
-    setEditing(row); setFormError(""); setEditorOpen(true);
+    setEditing(row);
+    setFormError("");
+    setEditorOpen(true);
   }
+
   async function confirmDelete(row: AdminRecord) {
-    const answer = await Swal.fire({ icon: "warning", title: "Delete this record?", showCancelButton: true, confirmButtonText: "Delete" });
+    const answer = await Swal.fire({
+      icon: "warning",
+      title: "Delete this record?",
+      showCancelButton: true,
+      confirmButtonText: "Delete"
+    });
     if (answer.isConfirmed) remove.mutate(row.id);
   }
 
-  const editor = editorOpen ? <AdminForm title={editing ? "Edit record" : 'Manage Country'} saving={save.isPending} error={formError} onCancel={() => { setEditorOpen(false); setEditing(null); }} onSubmit={(event: FormEvent) => { event.preventDefault(); save.mutate(); }}>
-      <AdminField label="Country name" value={form.name} onChange={value => setField("name", value)} required/>
-      <AdminField label="ISO2 code" value={form.iso2} onChange={value => setField("iso2", value)}/>
-      <AdminField label="ISO3 code" value={form.iso3} onChange={value => setField("iso3", value)}/>
-      <AdminField label="Numeric code" value={form.numeric_code} onChange={value => setField("numeric_code", value)}/>
-      <AdminField label="Phone code" value={form.phonecode} onChange={value => setField("phonecode", value)}/>
-      <AdminField label="Capital" value={form.capital} onChange={value => setField("capital", value)}/>
-      <AdminField label="Currency" value={form.currency} onChange={value => setField("currency", value)}/>
-      <AdminField label="Currency name" value={form.currency_name} onChange={value => setField("currency_name", value)}/>
-      <AdminField label="Currency symbol" value={form.currency_symbol} onChange={value => setField("currency_symbol", value)}/>
-      <AdminField label="Region" value={form.region} onChange={value => setField("region", value)}/>
-      <AdminField label="Subregion" value={form.subregion} onChange={value => setField("subregion", value)}/>
-      <AdminField label="Nationality" value={form.nationality} onChange={value => setField("nationality", value)}/>
-      <AdminField label="Status" value={form.country_status} onChange={value => setField("country_status", value)} options={["Active", "Inactive"]} required/>
-  </AdminForm> : undefined;
+  const editor = editorOpen ? (
+    <AdminForm
+      title={editing ? "Edit record" : 'Manage Country'}
+      saving={save.isPending}
+      error={formError}
+      onCancel={() => { setEditorOpen(false); setEditing(null); }}
+      onSubmit={(event: FormEvent) => { event.preventDefault(); save.mutate(); }}
+    >
+      <AdminField label="Country name" value={form.name} onChange={value => setField("name", value)} required />
+      <AdminField label="ISO3 code" value={form.iso3} onChange={value => setField("iso3", value)} />
+      <AdminField label="Numeric code" value={form.numeric_code} onChange={value => setField("numeric_code", value)} />
+      <AdminField label="ISO2 code" value={form.iso2} onChange={value => setField("iso2", value)} />
+      <AdminField label="Phone code" value={form.phonecode} onChange={value => setField("phonecode", value)} />
+      <AdminField label="Capital" value={form.capital} onChange={value => setField("capital", value)} />
+      <AdminField label="Currency" value={form.currency} onChange={value => setField("currency", value)} />
+      <AdminField label="Currency name" value={form.currency_name} onChange={value => setField("currency_name", value)} />
+      <AdminField label="Currency symbol" value={form.currency_symbol} onChange={value => setField("currency_symbol", value)} />
+      <AdminField label="Region" value={form.region} onChange={value => setField("region", value)} />
+      <AdminField label="Subregion" value={form.subregion} onChange={value => setField("subregion", value)} />
+      <AdminField label="Nationality" value={form.nationality} onChange={value => setField("nationality", value)} />
+      <AdminField label="Timezones" value={form.timezones} onChange={value => setField("timezones", value)} />
+      <AdminField label="Latitude" value={form.latitude} onChange={value => setField("latitude", value)} type="number" step="any" />
+      <AdminField label="Longitude" value={form.longitude} onChange={value => setField("longitude", value)} type="number" step="any" />
+      <AdminField label="Emoji" value={form.emoji} onChange={value => setField("emoji", value)} />
+      <AdminField label="Status" value={form.country_status} onChange={value => setField("country_status", value)} options={["Active", "Inactive"]} required />
+      <AdminField label="Deleted" value={form.del} onChange={value => setField("del", value)} options={["0", "1"]} />
+    </AdminForm>
+  ) : undefined;
 
   return <>
     <AdminRecordList
-      title={'Manage Country'} description={'Maintain country codes, contact prefixes, and regional details.'} columns={columns}
-      rows={records.data?.data ?? []} loading={records.isFetching} error={records.error instanceof Error ? records.error.message : ""}
-      search={search} onSearchChange={setSearch} onSearch={(event: FormEvent) => { event.preventDefault(); setPage(1); setAppliedSearch(search); }}
-      onRefresh={() => { void records.refetch(); }} pagination={records.data?.pagination ?? { page, limit: DEFAULT_ADMIN_PAGE_SIZE, total: 0, pages: 1 }}
-      onPageChange={setPage} onView={setViewing} onEdit={openEdit}
+      title={'Manage Country'}
+      description={'Maintain country codes, contact prefixes, and regional details.'}
+      columns={columns}
+      rows={records.data?.data ?? []}
+      loading={records.isFetching}
+      error={records.error instanceof Error ? records.error.message : ""}
+      search={search}
+      onSearchChange={setSearch}
+      onSearch={(event: FormEvent) => {
+        event.preventDefault();
+        setPage(1);
+        setAppliedSearch(search);
+      }}
+      onRefresh={() => { void records.refetch(); }}
+      pagination={records.data?.pagination ?? { page, limit: DEFAULT_ADMIN_PAGE_SIZE, total: 0, pages: 1 }}
+      onPageChange={setPage}
+      onView={setViewing}
+      onEdit={openEdit}
       onDelete={confirmDelete}
       onAdd={openAdd}
       editor={editor}
     />
-    {viewing && <AdminRecordView title={'Manage Country'} record={viewing} fields={detailFields} onClose={() => setViewing(null)}/>}
+    {viewing && (
+      <AdminRecordView
+        title={'Manage Country'}
+        record={viewing}
+        fields={detailFields}
+        onClose={() => setViewing(null)}
+      />
+    )}
   </>;
 }

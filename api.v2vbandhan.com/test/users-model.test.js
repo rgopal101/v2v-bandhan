@@ -1,4 +1,4 @@
-import { mock, test } from 'node:test';
+
 import assert from 'node:assert/strict';
 import { pool } from '../src/db.js';
 import * as users from '../src/models/users.js';

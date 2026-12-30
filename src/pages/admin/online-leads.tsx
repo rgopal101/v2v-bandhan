@@ -12,9 +12,44 @@ type Mode = "list" | "add";
 type FormState = Record<string, string>;
 
 const emptyForm: FormState = {"first_name": "", "last_name": "", "mobile": "", "email": "", "dob": "", "gender": "", "profile_created_by": "", "profile_id": "", "status": "Pending"};
-const columns: AdminColumn[] = [{"key": "first_name", "label": "First name"}, {"key": "last_name", "label": "Last name"}, {"key": "mobile", "label": "Mobile"}, {"key": "email", "label": "Email"}, {"key": "status", "label": "Status"}, {"key": "created_at", "label": "Registered"}];
-const detailFields: AdminColumn[] = [...columns, ...[{"key": "dob", "label": "Date of birth"}, {"key": "profile_id", "label": "Profile ID"}, {"key": "profile_created_by", "label": "Created by"}]];
 
+const columns: AdminColumn[] = [
+  { key: "id", label: "ID" },
+  {
+    key: "full_name",
+    label: "Full Name",
+    render: (row) =>
+      `${row.first_name ?? ""} ${row.last_name ?? ""}`.trim() || "—",
+  },
+  { key: "email", label: "E-mail" },
+  { key: "mobile", label: "Phone Number" },
+  { key: "subject", label: "Subject" },
+  { key: "message", label: "Message" },
+  { key: "status", label: "Status" },
+  { key: "created_at", label: "Created At" },
+];
+const detailFields: AdminColumn[] = [
+  { key: "id", label: "ID" },
+  { key: "profile_created_by", label: "Profile Created By" },
+  { key: "gender", label: "Gender" },
+  { key: "first_name", label: "First Name" },
+  { key: "last_name", label: "Last Name" },
+  { key: "dob", label: "Date of Birth" },
+  { key: "religion_id", label: "Religion ID" },
+  { key: "community_id", label: "Community ID" },
+  { key: "mother_tongue_id", label: "Mother Tongue ID" },
+  { key: "country_id", label: "Country ID" },
+  { key: "mobile", label: "Mobile" },
+  { key: "email", label: "Email" },
+  { key: "profile_id", label: "Profile ID" },
+  { key: "status", label: "Status" },
+  { key: "created_at", label: "Created At" },
+  { key: "updated_at", label: "Updated At" },
+  { key: "last_login", label: "Last Login" },
+  { key: "user_id", label: "User ID" },
+  { key: "subject", label: "Subject" },
+  { key: "message", label: "Message" },
+];
 export default function AdminOnlineLeadsPage({ mode = "list" }: { mode?: Mode }) {
   const queryClient = useQueryClient();
   const variant = 'online';
@@ -97,3 +132,5 @@ export default function AdminOnlineLeadsPage({ mode = "list" }: { mode?: Mode })
     {viewing && <AdminRecordView title={'Online Leads List'} record={viewing} fields={detailFields} onClose={() => setViewing(null)}/>}
   </>;
 }
+
+

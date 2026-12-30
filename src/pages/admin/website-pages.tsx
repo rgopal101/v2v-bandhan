@@ -12,8 +12,22 @@ type Mode = "list" | "add";
 type FormState = Record<string, string>;
 
 const emptyForm: FormState = {"page_title": "", "page_heading": "", "page_slug": "", "featured_image": "", "status": "1", "page_content": ""};
-const columns: AdminColumn[] = [{"key": "page_title", "label": "Title"}, {"key": "page_heading", "label": "Heading"}, {"key": "page_slug", "label": "Slug"}, {"key": "status", "label": "Status"}, {"key": "added_on", "label": "Added on"}];
-const detailFields: AdminColumn[] = [...columns, ...[{"key": "featured_image", "label": "Featured image"}, {"key": "page_content", "label": "Content"}]];
+
+const columns: AdminColumn[] = [
+  { key: "id", label: "ID" },
+  { key: "page_title", label: "Page title" },
+  { key: "page_heading", label: "Page heading" },
+  { key: "page_slug", label: "Page slug" },
+  { key: "featured_image", label: "Featured image" },
+  
+  { key: "status", label: "Status" },
+  { key: "added_on", label: "Added on" },
+];
+
+const detailFields: AdminColumn[] = [
+  ...columns,{ key: "page_content", label: "Page content" },
+];
+
 
 export default function AdminWebsitePagesPage({ mode = "list" }: { mode?: Mode }) {
   const queryClient = useQueryClient();
@@ -69,6 +83,7 @@ export default function AdminWebsitePagesPage({ mode = "list" }: { mode?: Mode }
     const answer = await Swal.fire({ icon: "warning", title: "Delete this record?", showCancelButton: true, confirmButtonText: "Delete" });
     if (answer.isConfirmed) remove.mutate(row.id);
   }
+
 
   const editor = editorOpen ? <AdminForm title={editing ? "Edit record" : mode === 'add' ? 'Add Website Page' : 'Pages List'} saving={save.isPending} error={formError} onCancel={() => { setEditorOpen(false); setEditing(null); }} onSubmit={(event: FormEvent) => { event.preventDefault(); save.mutate(); }}>
       <AdminField label="Page title" value={form.page_title} onChange={value => setField("page_title", value)} required/>

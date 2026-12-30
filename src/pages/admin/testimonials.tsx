@@ -12,7 +12,20 @@ type Mode = "list" | "add";
 type FormState = Record<string, string>;
 
 const emptyForm: FormState = {"title": "", "rating": "5", "location": "", "year": "", "featured_image": "", "message": ""};
-const columns: AdminColumn[] = [{"key": "title", "label": "Title"}, {"key": "location", "label": "Location"}, {"key": "rating", "label": "Rating"}, {"key": "year", "label": "Year"}, {"key": "created_at", "label": "Added on"}];
+
+const columns: AdminColumn[] = [
+  { key: "id", label: "ID" },
+  { key: "title", label: "Title" },
+  { key: "location", label: "Location" },
+  { key: "rating", label: "Rating" },
+  { key: "year", label: "Year" },
+  { key: "message", label: "Story" },
+  { key: "featured_image", label: "Featured image" },
+  { key: "created_at", label: "Added on" },
+];
+
+
+
 const detailFields: AdminColumn[] = [...columns, ...[{"key": "featured_image", "label": "Featured image"}, {"key": "message", "label": "Story"}]];
 
 export default function AdminTestimonialsPage({ mode = "list" }: { mode?: Mode }) {
@@ -26,6 +39,7 @@ export default function AdminTestimonialsPage({ mode = "list" }: { mode?: Mode }
   const [viewing, setViewing] = useState<AdminRecord | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [formError, setFormError] = useState("");
+
 
   useEffect(() => {
     setPage(1); setSearch(""); setAppliedSearch(""); setEditing(null);

@@ -20,9 +20,78 @@ type Mode = "list" | "add";
 type FormState = Record<string, string>;
 
 const emptyForm: FormState = {"highest_education": "", "employed_in": "", "occupation": "", "annual_income": "", "first_name": "", "last_name": "", "date_of_birth": "", "gender": "", "profile_created_by": "", "email": "", "mobile_no": "", "marital_status": "", "mother_tongue": "", "religion": "", "caste": "", "country_living_in": "", "state_living_in": "", "city_living_in": "", "address": "", "about_profile": "", "profile_photo": "", "status": "Active", "featured": "0"};
-const columns: AdminColumn[] = [{key:"main_image",label:"Photo",render:row=><MemberMainPhoto row={row}/>}, {"key": "first_name", "label": "First name"}, {"key": "last_name", "label": "Last name"}, {"key": "email", "label": "Email"}, {"key": "mobile_no", "label": "Mobile"}, {"key": "status", "label": "Status"}, {"key": "featured", "label": "Featured"}];
-const detailFields: AdminColumn[] = [...columns, ...[{"key": "date_of_birth", "label": "Date of birth"}, {"key": "gender", "label": "Gender"}, {"key": "profile_created_by", "label": "Created by"}, {"key": "address", "label": "Address"}, {"key": "about_profile", "label": "About"}]];
+const columns: AdminColumn[] = [{key:"main_image",label:"Photo",render:row=><MemberMainPhoto row={row}/>}, {"key": "first_name", "label": "First name"}, {"key": "last_name", "label": "Last name"}, {"key": "email", "label": "Email"}, {"key": "mobile_no", "label": "Mobile"}, {"key": "status", "label": "Status"}, {"key": "featured", "label": "Featured"},{ key: "added_by_name", label: "Added by" },];
+const detailFields: AdminColumn[] = [
+  ...columns,
+  { key: "id", label: "Member ID" },
+  { key: "id_user", label: "User ID" },
+  { key: "date_of_birth", label: "Date of birth" },
+  { key: "gender", label: "Gender" },
+  { key: "profile_created_by", label: "Profile created by" },
 
+  // Religion & Community
+  { key: "marital_status", label: "Marital status" },
+  { key: "mother_tongue", label: "Mother tongue" },
+  { key: "religion", label: "Religion" },
+  { key: "caste", label: "Caste" },
+  { key: "sub_caste", label: "Sub caste" },
+  { key: "willing_to_marry_other_caste", label: "Willing to marry other caste" },
+
+  // Education
+  { key: "highest_education", label: "Highest education" },
+  { key: "additional_degree", label: "Additional degree" },
+
+  // Occupation & Income
+  { key: "employed_in", label: "Employed in" },
+  { key: "occupation", label: "Occupation" },
+  { key: "annual_income", label: "Annual income" },
+  { key: "family_income", label: "Family income" },
+
+  // Family Details
+  { key: "father_name", label: "Father name" },
+  { key: "mother_name", label: "Mother name" },
+  { key: "fathers_occupation", label: "Father's occupation" },
+  { key: "mothers_occupation", label: "Mother's occupation" },
+  { key: "no_of_brothers", label: "Number of brothers" },
+  { key: "no_of_married_brothers", label: "Married brothers" },
+  { key: "no_of_sisters", label: "Number of sisters" },
+  { key: "no_of_married_sisters", label: "Married sisters" },
+  { key: "family_status", label: "Family status" },
+
+  // Address
+  { key: "address", label: "Address" },
+{ key: "country_living_in_name", label: "Country Living In" },
+{ key: "state_living_in_name", label: "State Living In" },
+{ key: "city_living_in_name", label: "City Living In" },
+
+  // Lifestyle
+  { key: "diet", label: "Diet" },
+  { key: "smoking_habits", label: "Smoking habits" },
+  { key: "drinking_habits", label: "Drinking habits" },
+
+  // Physical Details
+  { key: "height", label: "Height" },
+  { key: "weight", label: "Weight" },
+  { key: "body_type", label: "Body type" },
+  { key: "complexion", label: "Complexion" },
+  { key: "physical_status", label: "Physical status" },
+
+  // Birth & Horoscope
+  { key: "birth_time", label: "Birth time" },
+  { key: "birth_place", label: "Birth place" },
+  { key: "dosh_type", label: "Dosh type" },
+
+  // Profile
+  { key: "about_profile", label: "About profile" },
+  { key: "profile_photo", label: "Profile photo" },
+  { key: "gallery_photos", label: "Gallery photos" },
+  { key: "photo_privacy", label: "Photo privacy" },
+
+  // Account
+  { key: "del", label: "Deleted" },
+  { key: "created_at", label: "Created at" },
+  { key: "updated_at", label: "Updated at" },
+];
 export default function AdminMembersPage({ mode = "list" }: { mode?: Mode }) {
   const queryClient = useQueryClient();
   const galleryRef = useRef<GalleryHandle>(null);
