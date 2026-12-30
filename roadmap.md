@@ -98,5 +98,6 @@
 - [x] Add authenticated PIN search, verified directory setup and server-side selection validation without replacing cities or members.
 - [x] Integrate debounced permanent/ancestral autocomplete, field clearing and source-backed fill in Add/Edit Member.
 - [x] Verify PIN rules, API authorization, and desktop/mobile save/reopen — 99 website tests and isolated browser workflows passed; member/PIN API tests passed.
-- [ ] Inspect and deploy on the live database — requires owner Plesk access; no connection available here.
+- [x] Run PIN directory setup on the live server — owner confirmed `setup:pincodes` completed on 2026-12-30; not independently inspected.
+- [ ] Restart the API, upload the updated website if needed, and verify signed-in PIN lookup and member save/reopen — requires owner deployment confirmation and authorized access.
 - [ ] Supply authentic block/sub-district hierarchy — not included in the postal directory snapshot; no fabricated mappings.
