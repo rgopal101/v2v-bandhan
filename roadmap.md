@@ -105,4 +105,5 @@
 # PIN setup failure diagnostics
 - [x] Separate missing India/states from conflicting city links, report exact IDs, and provide a read-only check without automatic record repair.
 - [x] Verify focused PIN tests and script syntax — 18 PIN/address API tests passed, Node script syntax passed, application typecheck and build entry clean.
-- [ ] Resolve live location conflicts and rerun setup — requires owner diagnostic output and verified server records; no guessed ID changes.
+- [x] Limit the setup stop to cities linked to India; conflicts in other countries (owner's run showed city 163962 "tests", country 8, no state) are reported as a note and left unchanged.
+- [ ] Upload the updated API folder and rerun `setup:pincodes` — awaits owner run and its output.

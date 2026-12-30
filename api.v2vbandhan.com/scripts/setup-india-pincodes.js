@@ -10,7 +10,8 @@ const checksum='84af12fa29adddedfa9addcf46546000d89d2e2899b2993dc88050fafc8861e2
 let conn;
 try{
  conn=await pool.getConnection();
- const {countryId,states}=await checkPinLocationLinks(conn);
+ const {countryId,states,otherConflicts}=await checkPinLocationLinks(conn);
+ if(otherConflicts)console.warn(`Note: ${otherConflicts} city row(s) outside India have a missing or mismatched state/country. They do not affect the Indian PIN directory and were left unchanged; correct them in the Cities admin page when convenient.`);
  if(process.argv.includes('--check-locations')){
  console.log(`Location links passed: India country ID ${countryId}, ${states.length} states. Read-only check; no PIN import or table changes performed.`);
  }else{

@@ -6,23 +6,31 @@ import {pool} from '../src/db.js';
 import admin from '../src/routes/admin.js';
 import {applyPinLocations} from '../src/utils/pincode-validation.js';
 import {pinRecord,preflightPinTables,checkPinLocationLinks} from '../src/utils/pincode-import.js';
-function locationConnection({countries=[{id:101}],states=[{id:2,name:'Delhi'}],bad=[],total=1}={}){
+function locationConnection({countries=[{id:101}],states=[{id:2,name:'Delhi'}],bad=[],total=1,other=0}={}){
  const queries=[];
  return {queries,execute:async(sql,args)=>{
  queries.push({sql,args});
  assert.match(sql,/^SELECT /); // The diagnostic must never write or change tables.
  if(sql.includes('LOWER(TRIM(name))'))return [countries];
  if(sql.startsWith('SELECT id,name'))return [states];
+ if(sql.includes('other_total'))return [[{other_total:other}]];
  if(sql.includes('LEFT JOIN'))return [bad];
  if(sql.includes('COUNT(*)'))return [[{total}]];
  throw Error(`Unexpected query: ${sql}`);
  }};
 }
 test('location preflight is read-only and uses the existing India ID',async()=>{
- const conn=locationConnection();assert.deepEqual(await checkPinLocationLinks(conn),{countryId:101,states:[{id:2,name:'Delhi'}]});
+ const conn=locationConnection();assert.deepEqual(await checkPinLocationLinks(conn),{countryId:101,states:[{id:2,name:'Delhi'}],otherConflicts:0});
  assert.deepEqual(conn.queries[1].args,[101]);
- const sql=conn.queries.find(q=>q.sql.includes('LEFT JOIN')).sql;
+ const blocking=conn.queries.find(q=>q.sql.includes('LEFT JOIN'));const sql=blocking.sql;
+ assert.match(sql,/c.country_id=\? OR s.country_id=\?/);assert.deepEqual(blocking.args,[101,101]);
  assert.match(sql,/s.country_id IS NULL/);assert.match(sql,/s.country_id<>c.country_id/);
+});
+test('a broken city outside India is reported but does not stop the Indian PIN setup',async()=>{
+ const conn=locationConnection({other:1});const result=await checkPinLocationLinks(conn);
+ assert.equal(result.otherConflicts,1);assert.equal(result.countryId,101);
+ const count=conn.queries.find(q=>q.sql.includes('other_total'));
+ assert.match(count.sql,/c.country_id<>\?/);assert.deepEqual(count.args,[101,101]);
 });
 test('missing or duplicate India and missing states produce separate actionable errors',async()=>{
  for(const countries of [[],[{id:101},{id:102}]])await assert.rejects(()=>checkPinLocationLinks(locationConnection({countries})),new RegExp(`found ${countries.length}`));
