@@ -86,3 +86,10 @@
 - [x] Test Add/Edit, table selection, account-link preservation, and setup safety — 86 website tests, 53 API tests, and isolated desktop/mobile member/gallery flows passed; build OK.
 - [x] Deploy the member-table API and run its setup in Plesk — owner confirmed the upload and that both setup scripts ran (2026-12-30).
 - [ ] Upload the website and verify live member saving — requires owner deployment and authorized account access.
+
+# Address & Location in Add/Edit Member
+- [x] Extend residence/locality, ancestral roots, privacy and NRI fields without replacing other tabs or working-address records.
+- [x] Add non-destructive address column upgrade and transactional API validation/readback.
+- [x] Verify conditional fields, privacy, retained IDs, and desktop/mobile save/reopen using isolated data — 96 website tests, 32 member API tests and desktop/mobile browser workflows passed.
+- [ ] Connect real Indian PIN/village/block/sub-district dataset — owner confirmed unavailable; real data source required, manual entry explicitly offered, no dummy locations.
+- [ ] Deploy updated API, run address setup, upload website and verify live saving — requires owner Plesk/account access.

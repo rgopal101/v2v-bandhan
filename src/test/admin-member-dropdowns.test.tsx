@@ -52,16 +52,17 @@ describe("member dropdown choices", () => {
   it("clears dependent locations when country or state changes", async () => {
     const client = setup();
     fireEvent.click(screen.getByRole("tab", {name:"Address"}));
-    await waitFor(() => expect(screen.getByRole("combobox", { name: "Country" })).not.toBeDisabled());
-    expect(screen.getByRole("combobox", { name: "State" })).toBeDisabled();
-    await choose("Country", "Country A");
-    await waitFor(() => expect(screen.getByRole("combobox", { name: "State" })).not.toBeDisabled());
-    await choose("State", "State A");
-    await waitFor(() => expect(screen.getByRole("combobox", { name: "City" })).not.toBeDisabled());
-    await choose("City", "City A");
-    await choose("Country", "Country B");
-    await waitFor(() => expect(screen.getByRole("combobox", { name: "State" })).toHaveTextContent("Select state"));
-    expect(screen.getByRole("combobox", { name: "City" })).toHaveTextContent("Select state first");
+    fireEvent.click(screen.getByRole("radio", {name:"NRI / Out of Country"}));
+    await waitFor(() => expect(screen.getByRole("combobox", { name: "Permanent country" })).not.toBeDisabled());
+    expect(screen.getByRole("combobox", { name: "Permanent state" })).toBeDisabled();
+    await choose("Permanent country", "Country A");
+    await waitFor(() => expect(screen.getByRole("combobox", { name: "Permanent state" })).not.toBeDisabled());
+    await choose("Permanent state", "State A");
+    await waitFor(() => expect(screen.getByRole("combobox", { name: "Permanent city" })).not.toBeDisabled());
+    await choose("Permanent city", "City A");
+    await choose("Permanent country", "Country B");
+    await waitFor(() => expect(screen.getByRole("combobox", { name: "Permanent state" })).toHaveTextContent("Select permanent state"));
+    expect(screen.getByRole("combobox", { name: "Permanent city" })).toHaveTextContent("Select state first");
     client.clear();
   });
 });

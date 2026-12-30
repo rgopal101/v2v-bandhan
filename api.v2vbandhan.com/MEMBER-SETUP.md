@@ -14,3 +14,11 @@ The source in this folder targets your existing external Node/MySQL API. No live
 Existing profiles have no new address/education data until edited. Editing fetches all details; untouched existing profile columns are preserved. Saving the redesigned form requires Religion and complete permanent/current address information. Address line 2 stays optional. Changing Religion clears only religion-specific inputs. Same-address is re-applied on the server. Technical horoscope entry is intentionally deferred to Phase 2.
 
 Tests use isolated fixtures, not live records. Run the API's `test` script and the website's `test` script. After deployment verify a tag addition appears, create with multiple education/occupation records, then reopen, update/remove one education record, and confirm the other record remains.
+
+## Address & Location upgrade
+
+Back up the database, upload the updated API keeping `.env`, stop the app, run `setup:addresses` in Plesk Node.js Run script, and restart. This checks existing ownership and adds only missing columns to `tbl_member_details` and `tbl_member_addresses`; no records or existing constraints are replaced. Fresh installations run `setup:members`, which includes the column upgrade. Upload the rebuilt website after the API upgrade.
+
+Family residence, locality and same-ancestral-reference are stored in member details; permanent and different ancestral rows store separate privacy and location/visa fields. Existing working-address rows and IDs remain supported. Old records stay on legacy validation until the family controls are changed; NRI does not require Indian street/PIN fields. Full addresses are available only to authenticated administrators using the existing protected routes. Public profile projections continue to omit street/PIN/address rows: accepted-interest, explicit permission and premium decisions are not currently verified by the service, so no public address disclosure is granted.
+
+No Indian PIN/village/block/sub-district dataset is available (owner confirmed). Indian location fields are explicitly manual; state/city use the existing country/state/city tables. PIN autocomplete and automatic hierarchy remain pending a real data source. No dummy location tables or values were introduced.

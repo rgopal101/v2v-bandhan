@@ -1,4 +1,5 @@
 // Run once using Plesk Node.js Run script after backing up the database.
+import { upgradeAddressColumns } from '../src/utils/member-address-setup.js';
 import { pool } from '../src/db.js';
 import { optionTypes } from '../src/utils/member-options.js';
 import { bindMemberTables } from '../src/utils/member-table-setup.js';
@@ -17,6 +18,7 @@ try {
  await conn.execute('SHOW COLUMNS FROM tbl_member');
  await conn.execute('SHOW COLUMNS FROM tbl_tags');
  for(const [table,columns] of Object.entries(definitions)) await conn.execute(`CREATE TABLE IF NOT EXISTS ${table} (${columns}, CONSTRAINT ${table}_profile_fk FOREIGN KEY (profile_id) REFERENCES tbl_member(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+ await upgradeAddressColumns(conn);
  await conn.beginTransaction();
  for(const [key,values] of Object.entries(seeds)) {
   const aliases=optionTypes[key];

@@ -100,7 +100,7 @@ async function prepareDetails(data,existing) {
  const sectKey={muslim:'muslim_sect',sikh:'sikh_sect',jain:'jain_sect',christian:'christian_denomination',buddhist:'buddhist_sect'}[religionKind(religion.name)];
  if(details.sect&&sectKey&&!options[sectKey].some(o=>String(o.id)===String(details.sect))) return {error:'Invalid sect option'};
  for(const a of details.addresses||[]) {
-  const rows=await query('SELECT c.id FROM tbl_city c JOIN tbl_state s ON s.id=c.state_id JOIN tbl_country co ON co.id=s.country_id WHERE c.id=? AND s.id=? AND co.id=? AND co.del=0',[a.city,a.state,a.country]);
+  const rows=await query('SELECT c.id FROM tbl_city c JOIN tbl_state s ON s.id=c.state_id JOIN tbl_country co ON co.id=s.country_id WHERE c.id=? AND s.id=? AND co.id=? AND co.del=0'+(details.address_version&&details.residence_type==='india'&&a.kind!=='working'?" AND LOWER(TRIM(co.name))='india'":''),[a.city,a.state,a.country]);
   if(!rows.length) return {error:'Address city, state and country must match'};
  }
  return {details};

@@ -13,6 +13,7 @@ import { AdminRecordView } from "@/components/admin/record-view";
 import { listMembers, createMember, updateMember, deleteMember, memberDropdowns, memberLocations, memberOptions, getMember } from "@/services/members";
 import { clearCommunity, emptyDetails, memberDetailErrors, restoreDetails, synchronizedDetails } from '@/lib/member-details';
 import { CommunityFields, EducationSection, MemberSection, OccupationSection, WorkingAddress, preparedDetails } from '@/components/admin/member-detail-sections';
+import { MemberAddressSection } from "@/components/admin/member-address-section";
 import type { MemberChoice } from "@/services/members";
 
 type Mode = "list" | "add";
@@ -65,9 +66,6 @@ export default function AdminMembersPage({ mode = "list" }: { mode?: Mode }) {
     setForm(emptyForm); setDetails(emptyDetails()); setFieldErrors({}); setFormError(""); setEditorOpen(mode === "add");
   }, [mode]);
 
-  useEffect(()=>{
-    setDetails(current=>synchronizedDetails({...current,addresses:current.addresses.map(a=>a.kind==='permanent'?{...a,country:form.country_living_in,state:form.state_living_in,city:form.city_living_in}:a)}));
-  },[form.country_living_in,form.state_living_in,form.city_living_in]);
 
   const records = useQuery({
     queryKey: ["admin-members", variant, page, appliedSearch],
@@ -78,7 +76,7 @@ export default function AdminMembersPage({ mode = "list" }: { mode?: Mode }) {
     mutationFn: async () => {
       if(detailLoading || !detailsReady) throw new Error('Wait for member details to load');
       if(options.isError || !options.data) throw new Error('Load member choices before saving. Deploy the updated member API if unavailable.');
-      const addresses = details.addresses.map(a=>a.kind==='permanent'?{...a,country:form.country_living_in,state:form.state_living_in,city:form.city_living_in}:a);
+      const addresses = details.addresses;
       const prepared = preparedDetails({...details,addresses});
       const errors = memberDetailErrors(prepared,form.religion);
       if(!form.first_name.trim()) errors.first_name="First name is required.";
@@ -86,11 +84,11 @@ export default function AdminMembersPage({ mode = "list" }: { mode?: Mode }) {
       setFieldErrors(errors);
       if(Object.keys(errors).length) {
         const key=Object.keys(errors)[0];
-        selectTab(key.startsWith('permanent.')||key.startsWith('working.')?2:key.startsWith('education')?3:key.startsWith('occupation')?4:key==='religion'?1:0);
+        selectTab(key.startsWith('permanent.')||key.startsWith('working.')||key.startsWith('ancestral.')||key==='locality_type'||key==='residence_type'?2:key.startsWith('education')?3:key.startsWith('occupation')?4:key==='religion'?1:0);
         throw new Error('Please complete the highlighted fields.');
       }
       const {profile_photo: _legacyPhoto, ...fields} = form;
-      const payload = {...fields, ...(!editing ? {id_user: 0} : {}), address:permanent.line1, details:prepared};
+      const payload = {...fields, ...(!editing ? {id_user: 0} : {}), address:permanent.line1, country_living_in:permanent.country,state_living_in:permanent.state,city_living_in:permanent.city, details:prepared};
       if (!form.first_name.trim()) throw new Error('First name is required');
       if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) throw new Error('Enter a valid email address');
       const result = editing ? await updateMember(editing.id, payload) : await createMember(payload);
@@ -123,6 +121,7 @@ export default function AdminMembersPage({ mode = "list" }: { mode?: Mode }) {
       setForm(Object.fromEntries(Object.keys(emptyForm).map(key => [key, String(record[key] ?? "")])));
       const restored=restoreDetails(record.details);
       if(!restored.addresses.find(a=>a.kind==='permanent')?.line1) restored.addresses=restored.addresses.map(a=>a.kind==='permanent'?{...a,line1:String(record.address||'')}:a);
+      restored.addresses=restored.addresses.map(a=>a.kind==='permanent'?{...a,country:a.country||String(record.country_living_in||''),state:a.state||String(record.state_living_in||''),city:a.city||String(record.city_living_in||'')}:a);
       if(!restored.caste_text&&record.caste) restored.caste_text=String(record.caste);
       setDetails(restored); setDetailsReady(true);
     } catch(error) {setFormError(error instanceof Error?error.message:'Could not load member details');}
@@ -182,14 +181,7 @@ export default function AdminMembersPage({ mode = "list" }: { mode?: Mode }) {
       
       </div>
       <div role="tabpanel" id="member-panel-2" aria-labelledby="member-tab-2" hidden={activeTab!==2} className="col-span-full space-y-3">
-<MemberSection title="Permanent Address" description="Provide your permanent residence. Address line 2 is optional.">
-      <AdminField label="Permanent address line 1" value={permanent.line1} onChange={v=>setDetails(synchronizedDetails({...details,addresses:details.addresses.map(a=>a.kind==='permanent'?{...a,line1:v}:a)}))} required error={fieldErrors['permanent.line1']}/>
-      <AdminField label="Permanent address line 2" value={permanent.line2} onChange={v=>setDetails(synchronizedDetails({...details,addresses:details.addresses.map(a=>a.kind==='permanent'?{...a,line2:v}:a)}))}/>
-      <AdminField label="Permanent postal code" value={permanent.postal_code} onChange={v=>setDetails(synchronizedDetails({...details,addresses:details.addresses.map(a=>a.kind==='permanent'?{...a,postal_code:v}:a)}))} required error={fieldErrors['permanent.postal_code']}/>
-      <AdminField label="Country" value={form.country_living_in} onChange={value => setForm(current => ({ ...current, country_living_in: value, state_living_in: "", city_living_in: "" }))} options={choices(dropdowns.data?.countries)} disabled={dropdowns.isFetching} required error={fieldErrors["permanent.country"]}/>
-      <AdminField label="State" value={form.state_living_in} onChange={value => setForm(current => ({ ...current, state_living_in: value, city_living_in: "" }))} options={choices(states.data)} disabled={!form.country_living_in || states.isFetching} placeholder={!form.country_living_in ? "Select country first" : states.isFetching ? "Loading states…" : undefined} required error={fieldErrors["permanent.state"]}/>
-      <AdminField label="City" value={form.city_living_in} onChange={value => setField("city_living_in", value)} options={choices(cities.data)} disabled={!form.state_living_in || cities.isFetching} placeholder={!form.state_living_in ? "Select state first" : cities.isFetching ? "Loading cities…" : undefined} required error={fieldErrors["permanent.city"]}/>
-      </MemberSection>
+<MemberAddressSection {...detailProps} loading={dropdowns.isFetching}/>
       <WorkingAddress {...detailProps}/>
       
       </div>
