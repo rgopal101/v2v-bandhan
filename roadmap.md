@@ -113,4 +113,4 @@
 - [x] Blank required database fields now return a named "… is required" message instead of "Server error" on every form.
 - [x] Add User requires Gender; blank dates keep the stored/default value.
 - [ ] Owner to upload the changed API files and restart, then retry Add Member (not verified live).
-- [ ] The project's `api.v2vbandhan.com/src/models/users.js` holds Tags code (overwritten in commit 6494da7) while the live server runs a different, working Users file. Needs the live file from the owner; do not upload the project's copy over it.
+- [x] Restore the project's Users model from the owner's uploaded live `users.js`, replacing the incorrect Tags copy; verify user list/detail/create/edit/delete targeting with isolated tests.

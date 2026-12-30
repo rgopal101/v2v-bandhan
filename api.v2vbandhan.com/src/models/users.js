@@ -1,49 +1,79 @@
+
 import { pool, query } from '../db.js';
 
+// ========================================
+// SELECT COLUMNS
+// ========================================
+
 const SELECT_COLUMNS = `
-    t.id,
-    t.name,
-    t.idtp,
-    t.idc,
-    t.ord,
-    t.added_on,
-    t.added_by,
-    t.del,
-    tt.name AS tag_type,
-    u.full_name AS added_by_name
+    u.id,
+    u.full_name,
+    u.emp_code,
+    u.mobile,
+    u.email,
+    u.doj,
+    u.dob,
+    u.addr,
+    u.with_otp,
+    u.id_gender,
+    u.uname,
+    u.profile_pic,
+    u.del_status,
+    u.active_status,
+    u.last_login,
+    u.added_by,
+    u.added_on,
+    added_user.full_name AS added_by_name
 `;
 
+// ========================================
+// WRITABLE FIELDS
+// ========================================
+
 const WRITABLE = [
-    "name",
-    "idtp",
-    "idc",
-    "ord",
-    "del"
+    "full_name",
+    "emp_code",
+    "mobile",
+    "email",
+    "doj",
+    "dob",
+    "addr",
+    "with_otp",
+    "id_gender",
+    "uname",
+    "profile_pic",
+    "active_status"
 ];
 
 const CREATE_FIELDS = [
     ...WRITABLE,
-    "added_by"
+    "pass",
+    "added_by",
+    "del_status"
 ];
 
-const SEARCHABLE = ["t.name"];
+const SEARCHABLE = [
+    "u.full_name",
+    "u.emp_code",
+    "u.mobile",
+    "u.email",
+    "u.uname"
+];
 
 // ========================================
 // SCOPE
 // ========================================
 
 function scope(variant, userId) {
-
-    return variant === 'tag-type'
+    return variant === 'deleted'
         ? {
-            sql: 't.idtp = 0 AND t.del = 0',
+            sql: 'u.del_status = 1',
             params: []
         }
         : {
-            sql: 't.idtp != 0 AND t.del = 0',
+            sql: 'u.del_status = 0',
             params: []
         };
-
 }
 
 // ========================================
@@ -51,7 +81,6 @@ function scope(variant, userId) {
 // ========================================
 
 function pick(data, fields) {
-
     return Object.fromEntries(
         fields
             .filter(field => Object.hasOwn(data, field))
@@ -60,7 +89,6 @@ function pick(data, fields) {
                 data[field] === '' ? null : data[field]
             ])
     );
-
 }
 
 // ========================================
@@ -68,16 +96,10 @@ function pick(data, fields) {
 // ========================================
 
 function joins() {
-
     return `
-        LEFT JOIN tbl_tags tt
-            ON tt.id = t.idtp
-            AND tt.del = 0
-
-        LEFT JOIN tbl_user u
-            ON u.id = t.added_by
+        LEFT JOIN tbl_user AS added_user
+            ON added_user.id = u.added_by
     `;
-
 }
 
 // ========================================
@@ -85,7 +107,6 @@ function joins() {
 // ========================================
 
 function whereFor(variant, userId, search = '') {
-
     const current = scope(variant, userId);
 
     const conditions = current.sql
@@ -95,7 +116,6 @@ function whereFor(variant, userId, search = '') {
     const params = [...current.params];
 
     if (search && SEARCHABLE.length) {
-
         conditions.push(
             '(' +
             SEARCHABLE
@@ -107,7 +127,6 @@ function whereFor(variant, userId, search = '') {
         params.push(
             ...SEARCHABLE.map(() => `%${search}%`)
         );
-
     }
 
     return {
@@ -116,11 +135,10 @@ function whereFor(variant, userId, search = '') {
             : '',
         params
     };
-
 }
 
 // ========================================
-// LIST TAGS
+// LIST USERS
 // ========================================
 
 export async function list({
@@ -130,7 +148,6 @@ export async function list({
     limit = 25,
     offset = 0
 }) {
-
     const where = whereFor(
         variant,
         userId,
@@ -143,20 +160,20 @@ export async function list({
         query(
             `
             SELECT COUNT(*) AS total
-            FROM tbl_tags t
+            FROM tbl_user u
             ${where.sql}
             `,
             where.params
         ),
 
-        // Tag records with tag type and user name
+        // User records with added-by name
         query(
             `
             SELECT ${SELECT_COLUMNS}
-            FROM tbl_tags t
+            FROM tbl_user u
             ${joins()}
             ${where.sql}
-            ORDER BY t.id DESC
+            ORDER BY u.id DESC
             LIMIT ${Number(limit)}
             OFFSET ${Number(offset)}
             `,
@@ -169,25 +186,23 @@ export async function list({
         rows,
         total: Number(count[0].total)
     };
-
 }
 
 // ========================================
-// GET TAG BY ID
+// GET USER BY ID
 // ========================================
 
 export async function getById(id, variant, userId) {
-
     const current = scope(variant, userId);
 
     const where = current.sql
-        ? ` WHERE t.id = ? AND ${current.sql}`
-        : ' WHERE t.id = ?';
+        ? ` WHERE u.id = ? AND ${current.sql}`
+        : ' WHERE u.id = ?';
 
     const rows = await query(
         `
         SELECT ${SELECT_COLUMNS}
-        FROM tbl_tags t
+        FROM tbl_user u
         ${joins()}
         ${where}
         LIMIT 1
@@ -196,15 +211,13 @@ export async function getById(id, variant, userId) {
     );
 
     return rows[0] || null;
-
 }
 
 // ========================================
-// CREATE TAG
+// CREATE USER
 // ========================================
 
 export async function create(data) {
-
     const values = pick(data, CREATE_FIELDS);
 
     const fields = Object.keys(values);
@@ -215,7 +228,7 @@ export async function create(data) {
 
     const [result] = await pool.execute(
         `
-        INSERT INTO tbl_tags
+        INSERT INTO tbl_user
         (
             ${fields.map(field => `\`${field}\``).join(',')}
         )
@@ -230,16 +243,15 @@ export async function create(data) {
     return {
         id: result.insertId
     };
-
 }
 
 // ========================================
-// UPDATE TAG
+// UPDATE USER
 // ========================================
-
 
 export async function update(id, data, variant, userId) {
     const values = pick(data, WRITABLE);
+
     const fields = Object.keys(values);
 
     if (!fields.length) {
@@ -250,11 +262,11 @@ export async function update(id, data, variant, userId) {
 
     const [result] = await pool.execute(
         `
-        UPDATE tbl_tags AS t
+        UPDATE tbl_user AS u
         SET ${fields
             .map(field => `\`${field}\` = ?`)
             .join(', ')}
-        WHERE t.id = ?
+        WHERE u.id = ?
         AND ${current.sql}
         `,
         [
@@ -269,24 +281,19 @@ export async function update(id, data, variant, userId) {
     };
 }
 
-
 // ========================================
-// SOFT DELETE
+// SOFT DELETE USER
 // ========================================
 
 export async function remove(id, variant, userId) {
-
     const current = scope(variant, userId);
-
-    const where = current.sql
-        ? ` WHERE t.id = ? AND ${current.sql}`
-        : ' WHERE t.id = ?';
 
     const [result] = await pool.execute(
         `
-        UPDATE tbl_tags AS t
-        SET t.del = 1
-        ${where}
+        UPDATE tbl_user AS u
+        SET u.del_status = 1
+        WHERE u.id = ?
+        AND ${current.sql}
         `,
         [id, ...current.params]
     );
@@ -294,5 +301,4 @@ export async function remove(id, variant, userId) {
     return {
         affectedRows: result.affectedRows
     };
-
 }
