@@ -58,3 +58,11 @@ test('PIN-backed member create persists office metadata in the member transactio
  const r=await fetch(`${base}/members`,{method:'POST',headers,body:JSON.stringify(data)});assert.equal(r.status,200);assert.deepEqual(events,['begin','commit','release']);
  const insert=calls.find(c=>c.sql.startsWith('INSERT INTO tbl_member_addresses'));assert.ok(insert.sql.includes('pin_location_id'));assert.ok(insert.args.includes('Office A'));assert.ok(insert.args.includes('New Delhi'));assert.ok(!insert.args.includes('Wrong client district'));
 });
+test('new members store an empty gallery list instead of NULL',async()=>{
+ calls.length=0;
+ const response=await fetch(`${base}/members`,{method:'POST',headers,body:JSON.stringify(input())});
+ assert.equal(response.status,200);
+ const insert=calls.find(call=>call.sql.startsWith('INSERT INTO tbl_member ('));
+ const columns=insert.sql.match(/\(([^)]*)\)/)[1].split(',');
+ assert.equal(insert.args[columns.indexOf('`gallery_photos`')],'');
+});

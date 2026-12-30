@@ -47,6 +47,8 @@ export async function getById(id, variant, userId) {
 
 export async function create(data, details) {
   const values = pick({ ...data, id_user: 0 }, CREATE_FIELDS);
+  // tbl_member.gallery_photos is NOT NULL; a new member starts with an empty list, never NULL.
+  if (values.gallery_photos == null) values.gallery_photos = '';
   const fields = Object.keys(values);
   if (!fields.length) return { id: null };
   const conn = await pool.getConnection();
