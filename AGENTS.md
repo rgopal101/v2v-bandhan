@@ -28,3 +28,5 @@
 - Member records and gallery ownership use `tbl_member.id`; related tables keep their existing `profile_id` columns with verified foreign-key rebinding, so generated member IDs never become account IDs or silently attach another profile’s details.
 
 - Indian PIN locations use a dedicated authenticated API and verified directory import in the external API; preserve city/member IDs, refuse equivalent-table conflicts, and validate saved PIN/post-office/state combinations against database rows to prevent fabricated mappings.
+
+- Dedicated website page editors use the existing external page service and additive tbl_pages columns; validate and sanitize new HTML and decode/re-encode public page uploads without touching member media, so legacy page data and member privacy stay intact.

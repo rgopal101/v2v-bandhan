@@ -1,3 +1,4 @@
+import DOMPurify from "dompurify";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { SiteLayout, PageHeader } from "@/components/site/SiteLayout";
@@ -70,7 +71,7 @@ return (
         {data?.featured_image && (
           <img
             src={data.featured_image}
-            alt={data.page_title}
+            alt={data.image_alt || data.page_title}
             onError={(event) => { event.currentTarget.hidden = true; }}
             className="w-full h-[220px] sm:h-[320px] md:h-[420px] lg:h-[500px] object-cover"
           />
@@ -91,7 +92,7 @@ return (
                        prose-p:text-muted-foreground
                        prose-li:text-muted-foreground"
             dangerouslySetInnerHTML={{
-              __html: data?.page_content || "",
+              __html: DOMPurify.sanitize(data?.page_content || ""),
             }}
           />
 

@@ -4,7 +4,8 @@ import { cleanup, render, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const pages = import.meta.glob<{ default: ComponentType }>("../pages/admin/*.tsx");
+// Form-only editors do not request lists or have pagination.
+const pages = import.meta.glob<{ default: ComponentType }>(["../pages/admin/*.tsx", "!../pages/admin/website-page-editor.tsx"]);
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 

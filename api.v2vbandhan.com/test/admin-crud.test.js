@@ -11,6 +11,7 @@ mock.method(pool, 'execute', async (sql, args = []) => {
   if (sql.startsWith('SELECT id,full_name,email,mobile,emp_code FROM tbl_user')) return [[{ id: 7, full_name: 'Test Admin' }]];
   if (sql.includes('FROM tbl_perm')) return [[{ name: 'Master Admin', idtp: 1, del: 0 }]];
   if (sql.startsWith('SELECT `id`,`full_name`') && sql.includes('WHERE id=?')) return [[{ id: 9, full_name: 'Existing User', del_status: 0 }]];
+  if (sql.startsWith('SELECT id FROM tbl_pages WHERE page_slug=')) return [[]];
   if (sql.startsWith('INSERT INTO tbl_pages')) return [{ insertId: 11 }];
   if (sql.startsWith('INSERT INTO tbl_menu') || sql.startsWith('INSERT INTO tbl_tags') || sql.startsWith('INSERT INTO tbl_testimonials')) return [{ insertId: 12 }];
   if (sql.startsWith('UPDATE tbl_user SET `full_name`=')) return [{ affectedRows: 1 }];

@@ -21,6 +21,8 @@ export function isMenuDestinationActive(to: string | null, pathname: string, sea
   const queryIndex = destination.indexOf("?");
   const destinationPath = queryIndex === -1 ? destination : destination.slice(0, queryIndex);
   const destinationSearch = queryIndex === -1 ? "" : destination.slice(queryIndex);
+  if (destinationPath === "/admin/pages_list" && /^\/admin\/pages\/edit\/[1-9]\d*$/.test(pathname)) return true;
+  if (destinationPath === "/admin/manage_page" && pathname === "/admin/pages/add") return true;
   return pathname === destinationPath && (!destinationSearch || search === destinationSearch);
 }
 

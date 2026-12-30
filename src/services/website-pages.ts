@@ -28,3 +28,8 @@ export function updateWebsitePage(id: string | number, data: WebsitePageInput) {
 export function deleteWebsitePage(id: string | number) {
   return adminResponse(`/admin/website-pages/${id}`, { method: "DELETE" });
 }
+
+export function uploadWebsitePageImage(file: File): Promise<AdminResult<{url:string}>> {
+ const body=new FormData();body.append("image",file);
+ return adminResponse("/admin/website-pages/images",{method:"POST",body});
+}

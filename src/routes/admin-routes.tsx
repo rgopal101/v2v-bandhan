@@ -9,6 +9,7 @@ import AdminCountriesPage from "@/pages/admin/countries";
 import AdminStatesPage from "@/pages/admin/states";
 import AdminCitiesPage from "@/pages/admin/cities";
 import AdminMembershipPlansPage from "@/pages/admin/membership-plans";
+import WebsitePageEditor from "@/pages/admin/website-page-editor";
 import AdminWebsitePagesPage from "@/pages/admin/website-pages";
 import AdminBlogsPage from "@/pages/admin/blogs";
 import AdminOnlineLeadsPage from "@/pages/admin/online-leads";
@@ -40,7 +41,9 @@ export function AdminModuleRoutes() {
     <Route path="manage_city" element={<AdminCitiesPage/>}/>
     <Route path="add_membership_plan" element={<AdminMembershipPlansPage mode="add"/>}/>
     <Route path="membership_list" element={<AdminMembershipPlansPage/>}/>
-    <Route path="manage_page" element={<AdminWebsitePagesPage mode="add"/>}/>
+    <Route path="manage_page" element={<Navigate to="/admin/pages/add" replace/>}/>
+    <Route path="pages/add" element={<WebsitePageEditor mode="add"/>}/>
+    <Route path="pages/edit/:id" element={<WebsitePageEditor mode="edit"/>}/>
     <Route path="pages_list" element={<AdminWebsitePagesPage/>}/>
     <Route path="add_blog" element={<AdminBlogsPage mode="add"/>}/>
     <Route path="leads_list" element={<AdminOnlineLeadsPage/>}/>

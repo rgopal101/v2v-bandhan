@@ -31,6 +31,7 @@ export function pageForLink(link) {
   const raw = String(link || '').trim();
   const pathname = raw.split('?')[0];
   const name = pathname.replace(/\.php$/, '');
+  if(name==='pages/add' || /^pages\/edit\/[1-9]\d*$/.test(name)) return {table:'tbl_pages',view:name==='pages/add'?'add-page':'edit-page',path:`/admin/${raw}`};
   const page = Object.hasOwn(pages, name) ? pages[name] : null;
   return page ? { ...page, path: `/admin/${name}${raw.slice(pathname.length)}` } : null;
 }

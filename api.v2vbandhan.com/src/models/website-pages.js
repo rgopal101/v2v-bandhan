@@ -1,7 +1,8 @@
 import { pool, query } from '../db.js';
+import { pageColumns } from '../utils/website-page-setup.js';
 
-const SELECT_COLUMNS = '`id`,`page_title`,`page_heading`,`page_slug`,`featured_image`,`page_content`,`status`,`added_on`';
-const WRITABLE = ["page_title", "page_heading", "page_slug", "featured_image", "page_content", "status"];
+const SELECT_COLUMNS = '*';
+const WRITABLE = ["page_title", "page_heading", "page_slug", "featured_image", "page_content", "status", ...Object.keys(pageColumns)];
 const CREATE_FIELDS = [...WRITABLE, ...[]];
 const SEARCHABLE = ["page_title", "page_heading", "page_slug"];
 
@@ -10,7 +11,7 @@ function scope(variant, userId) {
 }
 
 function pick(data, fields) {
-  return Object.fromEntries(fields.filter(field => Object.hasOwn(data, field)).map(field => [field, data[field] === '' ? null : data[field]]));
+  return Object.fromEntries(fields.filter(field => Object.hasOwn(data, field)).map(field => [field, data[field]]));
 }
 
 function whereFor(variant, userId, search = '') {
@@ -63,4 +64,9 @@ export async function remove(id, variant, userId) {
   const where = current.sql ? ` WHERE id=? AND ${current.sql}` : ' WHERE id=?';
   const [result] = await pool.execute(`DELETE FROM tbl_pages${where}`, [id, ...current.params]);
   return { affectedRows: result.affectedRows };
+}
+
+export async function slugExists(slug, exceptId = 0) {
+ const rows=await query('SELECT id FROM tbl_pages WHERE page_slug=? AND id<>? LIMIT 1',[slug,exceptId]);
+ return rows.length>0;
 }

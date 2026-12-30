@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { pageImageRoot } from '../utils/website-page-images.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { query, pool } from '../db.js';
@@ -7,6 +8,10 @@ import { publicContent } from '../controllers/member-gallery.js';
 import { list as galleryList } from '../models/member-gallery.js';
 
 const router = Router();
+router.get('/page-images/:filename',(req,res)=> {
+ if(!/^[a-f0-9-]{36}\.webp$/.test(req.params.filename)) return fail(res,404,'Image not found');
+ res.sendFile(req.params.filename,{root:pageImageRoot},error=>{if(error && !res.headersSent) fail(res,404,'Image not found');});
+});
 router.get('/member-images/:id/:filename',asyncHandler(publicContent));
 const n = (v, d=0) => Number.isFinite(Number(v)) ? Number(v) : d;
 const str = v => String(v ?? '').trim();
@@ -214,7 +219,7 @@ router.post('/contact',asyncHandler(async(req,res)=>{
 }));
 router.get('/pages',asyncHandler(async(req,res)=>{
  const slug=str(req.query.page_slug||req.query.slug); if(!slug) return fail(res,400,'Page slug is required');
- const rows=await query('SELECT id,page_title,page_heading,page_slug,featured_image,page_content FROM tbl_pages WHERE page_slug=? AND status=1 LIMIT 1',[slug]);
+ const rows=await query('SELECT * FROM tbl_pages WHERE page_slug=? AND status=1 LIMIT 1',[slug]);
  if(!rows.length) return fail(res,404,'Page not found');
  res.json({status:true,page:rows[0]});
 }));

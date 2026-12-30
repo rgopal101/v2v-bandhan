@@ -1,3 +1,4 @@
+import { Toaster } from "sonner";
 import { Link, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { LoaderCircle, ShieldCheck, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -62,6 +63,7 @@ export default function AdminLayout() {
     <dialog id="admin-mobile-sidebar" ref={drawer} aria-label="Admin menu" onCancel={() => setDrawerOpen(false)} onClose={() => setDrawerOpen(false)} onClick={event => { if (event.target === event.currentTarget) { drawer.current?.close(); setDrawerOpen(false); } }} className="admin-theme fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-none w-80 max-w-[85vw] border-0 bg-card p-0 text-foreground shadow-xl backdrop:bg-black/40">
       <div className="flex h-full flex-col"><div className="flex items-center border-b border-border"><div className="min-w-0 flex-1">{brand()}</div><Button variant="ghost" size="icon" className="mr-2" aria-label="Close sidebar" onClick={() => { drawer.current?.close(); setDrawerOpen(false); }}><X/></Button></div><AdminSidebar {...sidebarProps}/></div>
     </dialog>
+    <Toaster richColors/>
     {profileOpen && <AccountProfile onClose={() => setProfileOpen(false)}/>}
   </div>;
 }

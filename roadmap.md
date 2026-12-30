@@ -116,3 +116,11 @@
 - [x] Recheck live API availability at 05:57 UTC — `/api/health` returned HTTP 200 with "API and database connected"; `/api/auth/me` and PIN lookup returned the expected unauthenticated HTTP 401 JSON, no longer HTML HTTP 500.
 - [ ] Verify signed-in PIN lookup and Add Member save/reopen — requires authorized access; unauthenticated endpoint checks do not verify saving or PIN results.
 - [x] Restore the project's Users model from the owner's uploaded live `users.js`, replacing the incorrect Tags copy; verify user list/detail/create/edit/delete targeting with isolated tests.
+
+# Dedicated Add/Edit Website Page modules
+- [x] Add separate editors and list links, rich text, publishing controls, SEO preview and image management.
+- [x] Extend the existing Node page APIs with validation, secure uploads and non-destructive page-column setup.
+- [x] Test page validation, preservation, uploads, navigation and desktop/mobile editor workflows — 106 website tests and 19 focused API tests passed; browser checks used isolated fixtures, not live records.
+- [ ] Deploy updated API, run setup:pages and upload website; verify signed-in live saving — requires owner deployment and authorized access.
+
+- [ ] Enable crawler-visible per-page SEO metadata — stored SEO fields are complete; the current single HTML-entry website needs a separately approved hosting/template change for crawler-specific tags.

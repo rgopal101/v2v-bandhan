@@ -68,12 +68,13 @@ export function canonicalAdminDestination(destination: string) {
   if (extensionless !== pathname && adminPages.some(page => pathnameOf(page.path) === extensionless)) {
     return extensionless + destination.slice(pathname.length);
   }
+  if (pathname === "/admin/pages/add" || /^\/admin\/pages\/edit\/[1-9]\d*$/.test(pathname)) return destination;
   if (adminPages.some(page => pathnameOf(page.path) === pathname)) return destination;
   return adminPages.find(page => page.legacyPath === pathname)?.path ?? null;
 }
 
 export function isAdminModulePath(path: string) {
-  return adminPages.some(page => pathnameOf(page.path) === pathnameOf(path));
+  return path === "/admin/pages/add" || /^\/admin\/pages\/edit\/[1-9]\d*$/.test(path) || adminPages.some(page => pathnameOf(page.path) === pathnameOf(path));
 }
 
 export function getAdminPage(table: string, view: string) {
