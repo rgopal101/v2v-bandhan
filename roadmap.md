@@ -113,5 +113,6 @@
 - [x] Blank required database fields now return a named "… is required" message instead of "Server error" on every form.
 - [x] Add User requires Gender; blank dates keep the stored/default value.
 - [x] Owner confirmed API upload and restart on 2026-12-30 at 05:53 UTC.
-- [ ] Restore live API availability and retry Add Member — after the confirmed restart, `/api/health` and unauthenticated PIN lookup both returned an HTML HTTP 500 page; requires the latest server Node log to identify the cause, then authorized save/reopen verification.
+- [x] Recheck live API availability at 05:57 UTC — `/api/health` returned HTTP 200 with "API and database connected"; `/api/auth/me` and PIN lookup returned the expected unauthenticated HTTP 401 JSON, no longer HTML HTTP 500.
+- [ ] Verify signed-in PIN lookup and Add Member save/reopen — requires authorized access; unauthenticated endpoint checks do not verify saving or PIN results.
 - [x] Restore the project's Users model from the owner's uploaded live `users.js`, replacing the incorrect Tags copy; verify user list/detail/create/edit/delete targeting with isolated tests.
