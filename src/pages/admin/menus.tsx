@@ -19,6 +19,7 @@ import type {
   AdminRecord,
 } from "@/components/admin/record-list";
 
+
 import { AdminRecordView } from "@/components/admin/record-view";
 
 import {
@@ -32,13 +33,15 @@ type Mode = "primary" | "secondary" | "add";
 
 type FormState = Record<string, string>;
 
+
 const emptyForm: FormState = {
   name: "",
   link: "",
-  idmenu: "0",
+  idmenu: "",
   ord: "0",
   icon: "",
 };
+
 
 
 // ========================================
@@ -51,6 +54,7 @@ export default function AdminMenusPage({
   mode?: Mode;
 }) {
   const queryClient = useQueryClient();
+  
 
   const variant =
     mode === "secondary" ? "secondary" : "primary";
@@ -62,7 +66,7 @@ export default function AdminMenusPage({
 
   ...(variant === "secondary"
     ? [
-        { key: "idmenu", label: "Parent ID" },
+        // { key: "idmenu", label: "Parent ID" },
         { key: "primary_menu", label: "Primary menu" },
       ]
     : []),
@@ -135,6 +139,32 @@ const detailFields: AdminColumn[] = [
         type: variant,
       }),
   });
+
+
+  // ========================================
+// FETCH PRIMARY MENUS FOR PARENT DROPDOWN
+// ========================================
+
+const primaryMenus = useQuery({
+  queryKey: ["admin-menus", "primary-dropdown"],
+
+  queryFn: () =>
+    listMenus({
+      search: "",
+      page: 1,
+      limit: 100,
+      type: "primary",
+    }),
+
+  enabled: variant === "secondary",
+});
+
+const primaryMenuOptions = (
+  primaryMenus.data?.data ?? []
+).map((menu: AdminRecord) => ({
+  value: String(menu.id),
+  label: String(menu.name),
+}));
 
   // ========================================
   // CREATE / UPDATE MENU
@@ -348,17 +378,19 @@ const detailFields: AdminColumn[] = [
         required
       />
 
-      {variant === "secondary" && (
-        <AdminField
-          label="Parent menu ID"
-          type="number"
-          required
-          value={form.idmenu}
-          onChange={value =>
-            setField("idmenu", value)
-          }
-        />
-      )}
+     {variant === "secondary" && (
+  <AdminField
+    label="Primary Menu"
+    value={form.idmenu}
+    onChange={value =>
+      setField("idmenu", value)
+    }
+    options={primaryMenuOptions}
+    placeholder="Select Primary Menu"
+    required
+    disabled={primaryMenus.isLoading}
+  />
+)}
 
       <AdminField
         label="Display order"
