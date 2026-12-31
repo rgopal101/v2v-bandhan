@@ -24,11 +24,51 @@ function validationError(data, creating = false) {
   return null;
 }
 
+// export async function list(req, res) {
+//   const pagination = page(req);
+//   const result = await model.list({ ...pagination, variant: variant(req), userId: req.user.id, search: String(req.query.search || '') });
+//   ok(res, result.rows, 'Tag records loaded', { pagination: { page: pagination.page, limit: pagination.limit, total: result.total, pages: Math.ceil(result.total / pagination.limit) } });
+// }
+
+
 export async function list(req, res) {
   const pagination = page(req);
-  const result = await model.list({ ...pagination, variant: variant(req), userId: req.user.id, search: String(req.query.search || '') });
-  ok(res, result.rows, 'Tag records loaded', { pagination: { page: pagination.page, limit: pagination.limit, total: result.total, pages: Math.ceil(result.total / pagination.limit) } });
+
+  const idtp =
+    req.query.idtp !== undefined
+      ? Number(req.query.idtp)
+      : null;
+
+  if (
+    idtp !== null &&
+    (!Number.isInteger(idtp) || idtp < 0)
+  ) {
+    return fail(res, 400, 'Invalid tag type ID');
+  }
+
+  const result = await model.list({
+    ...pagination,
+    variant: variant(req),
+    userId: req.user.id,
+    search: String(req.query.search || ''),
+    idtp
+  });
+
+  ok(
+    res,
+    result.rows,
+    'Tag records loaded',
+    {
+      pagination: {
+        page: pagination.page,
+        limit: pagination.limit,
+        total: result.total,
+        pages: Math.ceil(result.total / pagination.limit)
+      }
+    }
+  );
 }
+
 
 export async function view(req, res) {
   const record = await model.getById(req.params.id, variant(req), req.user.id);

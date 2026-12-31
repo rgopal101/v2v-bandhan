@@ -17,14 +17,22 @@ export type Tag = {
 
 export type TagInput = Record<string, unknown>;
 export type ListOptions = { search?: string; page?: number; limit?: number };
-export type TagListOptions = ListOptions & { type?: string };
+// export type TagListOptions = ListOptions & { type?: string };
+export type TagListOptions = ListOptions & {
+  type?: string;
+  idtp?: number;
+};
 
 export function listTags(options: TagListOptions = {}): Promise<AdminResult<Tag[]>> {
+  
   const params = new URLSearchParams();
   if (options.search) params.set("search", options.search);
   if (options.page) params.set("page", String(options.page));
   if (options.limit) params.set("limit", String(options.limit));
   if (options.type) params.set("type", options.type);
+  if (options.idtp !== undefined) {
+  params.set("idtp", String(options.idtp));
+}
   return adminResponse(`/admin/tags?${params}`);
 }
 

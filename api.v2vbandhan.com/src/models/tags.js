@@ -84,30 +84,63 @@ function joins() {
 // SEARCH AND WHERE
 // ========================================
 
-function whereFor(variant, userId, search = '') {
+// function whereFor(variant, userId, search = '') {
 
+//     const current = scope(variant, userId);
+
+//     const conditions = current.sql
+//         ? [current.sql]
+//         : [];
+
+//     const params = [...current.params];
+
+//     if (search && SEARCHABLE.length) {
+
+//         conditions.push(
+//             '(' +
+//             SEARCHABLE
+//                 .map(field => `${field} LIKE ?`)
+//                 .join(' OR ') +
+//             ')'
+//         );
+
+//         params.push(
+//             ...SEARCHABLE.map(() => `%${search}%`)
+//         );
+
+//     }
+
+//     return {
+//         sql: conditions.length
+//             ? ' WHERE ' + conditions.join(' AND ')
+//             : '',
+//         params
+//     };
+
+// }
+
+
+
+function whereFor(variant, userId, search = '', idtp = null) {
     const current = scope(variant, userId);
 
-    const conditions = current.sql
-        ? [current.sql]
-        : [];
-
+    const conditions = current.sql ? [current.sql] : [];
     const params = [...current.params];
 
-    if (search && SEARCHABLE.length) {
+    // Filter by specific tag type when provided
+    if (idtp !== null && Number.isFinite(Number(idtp))) {
+        conditions.push('t.idtp = ?');
+        params.push(Number(idtp));
+    }
 
+    if (search && SEARCHABLE.length) {
         conditions.push(
             '(' +
-            SEARCHABLE
-                .map(field => `${field} LIKE ?`)
-                .join(' OR ') +
+            SEARCHABLE.map(field => `${field} LIKE ?`).join(' OR ') +
             ')'
         );
 
-        params.push(
-            ...SEARCHABLE.map(() => `%${search}%`)
-        );
-
+        params.push(...SEARCHABLE.map(() => `%${search}%`));
     }
 
     return {
@@ -116,8 +149,8 @@ function whereFor(variant, userId, search = '') {
             : '',
         params
     };
-
 }
+
 
 // ========================================
 // LIST TAGS
@@ -128,14 +161,17 @@ export async function list({
     userId,
     search = '',
     limit = 25,
-    offset = 0
+    offset = 0,
+    idtp = null
 }) {
-
     const where = whereFor(
         variant,
         userId,
-        search.trim()
+        search.trim(),
+        idtp
     );
+
+    // Keep the remaining existing list function unchanged.
 
     const [count, rows] = await Promise.all([
 
