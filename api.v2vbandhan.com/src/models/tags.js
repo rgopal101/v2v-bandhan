@@ -80,44 +80,6 @@ function joins() {
 
 }
 
-// ========================================
-// SEARCH AND WHERE
-// ========================================
-
-// function whereFor(variant, userId, search = '') {
-
-//     const current = scope(variant, userId);
-
-//     const conditions = current.sql
-//         ? [current.sql]
-//         : [];
-
-//     const params = [...current.params];
-
-//     if (search && SEARCHABLE.length) {
-
-//         conditions.push(
-//             '(' +
-//             SEARCHABLE
-//                 .map(field => `${field} LIKE ?`)
-//                 .join(' OR ') +
-//             ')'
-//         );
-
-//         params.push(
-//             ...SEARCHABLE.map(() => `%${search}%`)
-//         );
-
-//     }
-
-//     return {
-//         sql: conditions.length
-//             ? ' WHERE ' + conditions.join(' AND ')
-//             : '',
-//         params
-//     };
-
-// }
 
 
 

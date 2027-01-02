@@ -11,9 +11,37 @@ import { listRegistrations, updateRegistration, deleteRegistration } from "@/ser
 type Mode = "list" | "add";
 type FormState = Record<string, string>;
 
-const emptyForm: FormState = {"first_name": "", "last_name": "", "mobile": "", "email": "", "dob": "", "gender": "", "profile_created_by": "", "profile_id": "", "status": "Completed"};
-const columns: AdminColumn[] = [{"key": "first_name", "label": "First name"}, {"key": "last_name", "label": "Last name"}, {"key": "mobile", "label": "Mobile"}, {"key": "email", "label": "Email"}, {"key": "status", "label": "Status"}, {"key": "created_at", "label": "Registered"}];
-const detailFields: AdminColumn[] = [...columns, ...[{"key": "dob", "label": "Date of birth"}, {"key": "profile_id", "label": "Profile ID"}, {"key": "last_login", "label": "Last login"}]];
+const emptyForm: FormState = {
+  id: "",
+
+  first_name: "",
+  last_name: "",
+  mobile: "",
+  email: "",
+  dob: "",
+  gender: "",
+  profile_id: "",
+  status: "Completed",
+};
+
+const columns: AdminColumn[] = [
+  { key: "id", label: "ID" },
+ 
+  { key: "first_name", label: "First Name" },
+  { key: "last_name", label: "Last Name" },
+  { key: "mobile", label: "Mobile" },
+  { key: "email", label: "Email" },
+  { key: "status", label: "Status" },
+  { key: "created_at", label: "Registered" },
+];
+
+const detailFields: AdminColumn[] = [
+  ...columns,
+  { key: "dob", label: "Date of Birth" },
+  { key: "gender", label: "Gender" },
+  { key: "profile_id", label: "Profile ID" },
+  { key: "last_login", label: "Last Login" },
+];
 
 export default function AdminRegistrationsPage({ mode = "list" }: { mode?: Mode }) {
   const queryClient = useQueryClient();

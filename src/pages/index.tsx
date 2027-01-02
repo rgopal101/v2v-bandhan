@@ -544,13 +544,24 @@ const [formData, setFormData] = useState({
   password: "",
   country_code:""
 });
+// const handleChange = (
+//   e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+// ) => {
+//   setFormData({
+//     ...formData,
+//     [e.target.name]: e.target.value,
+//   });
+// };
+
 const handleChange = (
   e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
 ) => {
-  setFormData({
-    ...formData,
-    [e.target.name]: e.target.value,
-  });
+  const { name, value } = e.target;
+
+  setFormData((prev) => ({
+    ...prev,
+    [name]: value,
+  }));
 };
 
 useEffect(() => {
@@ -584,64 +595,148 @@ useEffect(() => {
   getData();
 }, []);
 
-const handleSubmit = async (e: React.FormEvent) => {
-  const dob =
-  formData.day && formData.month && formData.year
-    ? `${formData.year}-${formData.month.padStart(2, "0")}-${formData.day.padStart(2, "0")}`
-    : "";
+// const handleSubmit = async (e: React.FormEvent) => {
+//   const dob =
+//   formData.day && formData.month && formData.year
+//     ? `${formData.year}-${formData.month.padStart(2, "0")}-${formData.day.padStart(2, "0")}`
+//     : "";
+//   e.preventDefault();
+// const payload = {
+//   ...formData,
+//   dob
+// };
+//   try {
+//     const response = await fetch(
+//      register,
+//       {
+//         method: "POST",
+//         headers: {
+//           "Content-Type": "application/json",
+//         },
+//         body: JSON.stringify(payload),
+//       }
+//     );
+
+//     const result = await response.json();
+
+
+//      if (result.status === true) {
+//       await Swal.fire({
+//         icon: "success",
+//         title: "Registration Successful!",
+//         text: "Your account has been created successfully.",
+//         confirmButtonText: "OK",
+//       });
+//       setFormData({
+//   profile_created_by: "",
+//   gender: "",
+//   first_name: "",
+//   last_name: "",
+//   day: "",
+//   month: "",
+//   year: "",
+//   religion_id: "",
+//   community_id: "",
+//   mother_tongue_id: "",
+//   country_id: "",
+//   mobile: "",
+//   email: "",
+//   password: "",
+//   country_code:""
+// })
+//     }
+//   } catch (error) {
+//     console.error(error);
+
+//     Swal.fire({
+//       icon: "error",
+//       title: "Something went wrong",
+//       text: "Please try again later.",
+//       confirmButtonText: "OK",
+//     });
+//   }
+// };
+const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
   e.preventDefault();
-const payload = {
-  ...formData,
-  dob
-};
+
+  const dob =
+    formData.day && formData.month && formData.year
+      ? `${formData.year}-${formData.month.padStart(2, "0")}-${formData.day.padStart(2, "0")}`
+      : "";
+
+  if (
+    !formData.first_name.trim() ||
+    !formData.mobile.trim() ||
+    !formData.email.trim() ||
+    !formData.password.trim()
+  ) {
+    Swal.fire({
+      icon: "warning",
+      title: "Required fields",
+      text: "Please enter your first name, mobile, email and password.",
+    });
+    return;
+  }
+
+  const payload = {
+    ...formData,
+    first_name: formData.first_name.trim(),
+    mobile: formData.mobile.trim(),
+    email: formData.email.trim(),
+    dob,
+  };
+
   try {
-    const response = await fetch(
-     register,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      }
-    );
+    const response = await fetch(register, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
 
     const result = await response.json();
 
-
-     if (result.status === true) {
-      await Swal.fire({
-        icon: "success",
-        title: "Registration Successful!",
-        text: "Your account has been created successfully.",
-        confirmButtonText: "OK",
+    if (!response.ok || result.status !== true) {
+      Swal.fire({
+        icon: "error",
+        title: "Registration Failed",
+        text: result.message || "Unable to register. Please try again.",
       });
-      setFormData({
-  profile_created_by: "",
-  gender: "",
-  first_name: "",
-  last_name: "",
-  day: "",
-  month: "",
-  year: "",
-  religion_id: "",
-  community_id: "",
-  mother_tongue_id: "",
-  country_id: "",
-  mobile: "",
-  email: "",
-  password: "",
-  country_code:""
-})
+      return;
     }
+
+    await Swal.fire({
+      icon: "success",
+      title: "Registration Successful!",
+      text: "Your account has been created successfully.",
+      confirmButtonText: "OK",
+    });
+
+    setFormData({
+      profile_created_by: "",
+      gender: "",
+      first_name: "",
+      last_name: "",
+      day: "",
+      month: "",
+      year: "",
+      religion_id: "",
+      community_id: "",
+      mother_tongue_id: "",
+      country_id: "",
+      mobile: "",
+      email: "",
+      password: "",
+      country_code: "",
+    });
   } catch (error) {
-    console.error(error);
+    console.error("Registration error:", error);
 
     Swal.fire({
       icon: "error",
       title: "Something went wrong",
       text: "Please try again later.",
-      confirmButtonText: "OK",
     });
   }
 };
@@ -768,6 +863,15 @@ const months = [
           <FInput placeholder="Enter Your 10 Digit No" type="tel"   name="mobile" value={formData.mobile} onChange={handleChange}/>
         </div>
         <FInput placeholder="Enter Your Email Id" type="email"   name="email" value={formData.email} onChange={handleChange}/>
+        <FInput
+  placeholder="Create Password"
+  type="password"
+  name="password"
+  value={formData.password}
+  onChange={handleChange}
+  required
+  minLength={6}
+/>
         <label className="mt-1 flex items-start gap-2 text-xs text-foreground">
           <input type="checkbox" defaultChecked className="mt-0.5 h-4 w-4 accent-primary" />
           <span>I accept <a className="font-semibold underline" href="/terms">terms &amp; conditions</a> and <a className="font-semibold underline" href="/privacy">privacy policy</a>.</span>

@@ -21,7 +21,41 @@ type PermissionGroup = {
   children: Menu[];
 };
 
-const DEFAULT_LEVEL = "2";
+type PaginatedResult<T> = {
+  data: T[];
+  pagination?: {
+    page: number;
+    limit: number;
+    total: number;
+    pages: number;
+  };
+};
+
+/**
+ * Fetch every page from an existing paginated backend endpoint.
+ * The backend currently limits each page to 100 records.
+ */
+async function fetchAllPages<T>(
+  fetchPage: (page: number) => Promise<PaginatedResult<T>>
+): Promise<T[]> {
+  const firstPage = await fetchPage(1);
+  const totalPages = Math.max(1, firstPage.pagination?.pages ?? 1);
+
+  if (totalPages === 1) {
+    return firstPage.data ?? [];
+  }
+
+  const remainingPages = await Promise.all(
+    Array.from({ length: totalPages - 1 }, (_, index) =>
+      fetchPage(index + 2)
+    )
+  );
+
+  return [
+    ...(firstPage.data ?? []),
+    ...remainingPages.flatMap((page) => page.data ?? []),
+  ];
+}
 
 export default function AdminMenuPermissionsPage() {
   const queryClient = useQueryClient();
@@ -29,67 +63,101 @@ export default function AdminMenuPermissionsPage() {
   const [selectedRole, setSelectedRole] = useState<number | null>(null);
   const [selected, setSelected] = useState<Record<string, boolean>>({});
 
-  // 1. Fetch position tags
-const tagsQuery = useQuery({
-  queryKey: ["menu-permission-tags", 1],
-  queryFn: () =>
-    listTags({
-      type: "tags",
-      idtp: 1,
-      limit: 100,
-    }),
-});
+  // 1. Fetch tag types from backend.
+  // No hardcoded tag-type database ID.
+  const tagTypesQuery = useQuery({
+    queryKey: ["menu-permission-tag-types"],
+    queryFn: () =>
+      fetchAllPages<Tag>((page) =>
+        listTags({
+          type: "tag-type",
+          page,
+          limit: 100,
+        })
+      ),
+  });
 
-  // 2. Fetch primary menus
+  // Find the User Type category by its name.
+  const roleType = useMemo(
+    () =>
+      (tagTypesQuery.data ?? []).find(
+        (tag) =>
+          String(tag.name).trim().toLowerCase() === "user type" &&
+          Number(tag.del ?? 0) === 0
+      ),
+    [tagTypesQuery.data]
+  );
+
+  const roleTypeId = roleType ? Number(roleType.id) : null;
+
+  // 2. Fetch active role tags using the dynamically found tag-type ID.
+  const tagsQuery = useQuery({
+    queryKey: ["menu-permission-roles", roleTypeId],
+    enabled: roleTypeId !== null,
+    queryFn: () =>
+      fetchAllPages<Tag>((page) =>
+        listTags({
+          type: "tags",
+          idtp: roleTypeId!,
+          page,
+          limit: 100,
+        })
+      ),
+  });
+
+  // 3. Fetch all primary menus.
   const primaryQuery = useQuery({
     queryKey: ["menu-permission-primary-menus"],
     queryFn: () =>
-      listMenus({
-        type: "primary",
-        limit: 100,
-      }),
+      fetchAllPages<Menu>((page) =>
+        listMenus({
+          type: "primary",
+          page,
+          limit: 100,
+        })
+      ),
   });
 
-  // 3. Fetch secondary menus
+  // 4. Fetch all secondary menus.
   const secondaryQuery = useQuery({
     queryKey: ["menu-permission-secondary-menus"],
     queryFn: () =>
-      listMenus({
-        type: "secondary",
-        limit: 100,
-      }),
+      fetchAllPages<Menu>((page) =>
+        listMenus({
+          type: "secondary",
+          page,
+          limit: 100,
+        })
+      ),
   });
 
-  // 4. Fetch existing permissions
+  // 5. Fetch all existing permissions.
   const permissionsQuery = useQuery({
     queryKey: ["admin-menu-permissions"],
     queryFn: () =>
-      listMenuPermissions({
-        limit: 100,
-      }),
+      fetchAllPages<MenuPermission>((page) =>
+        listMenuPermissions({
+          page,
+          limit: 100,
+        })
+      ),
   });
 
-  const tags: Tag[] = tagsQuery.data?.data ?? [];
-  const primaryMenus: Menu[] = primaryQuery.data?.data ?? [];
-  const secondaryMenus: Menu[] = secondaryQuery.data?.data ?? [];
-  const permissions: MenuPermission[] =
-    permissionsQuery.data?.data ?? [];
+  const roles: Tag[] = useMemo(
+    () =>
+      (tagsQuery.data ?? [])
+        .filter((tag) => Number(tag.del ?? 0) === 0)
+        .sort(
+          (a, b) => Number(a.ord ?? 0) - Number(b.ord ?? 0)
+        ),
+    [tagsQuery.data]
+  );
 
-  // Active position tags
-const roles = useMemo(() => {
-  const allowedRoleIds = [2, 3, 4, 5, 671, 672];
+  const primaryMenus = primaryQuery.data ?? [];
+  const secondaryMenus = secondaryQuery.data ?? [];
+  const permissions = permissionsQuery.data ?? [];
 
-  return [...tags]
-    .filter(
-      (tag) =>
-        Number(tag.del) === 0 &&
-        allowedRoleIds.includes(Number(tag.id))
-    )
-    .sort(
-      (a, b) => Number(a.ord ?? 0) - Number(b.ord ?? 0)
-    );
-}, [tags]);
-  // Group secondary menus under primary menus
+  // Group active secondary menus under active primary menus.
   const groups: PermissionGroup[] = useMemo(() => {
     return primaryMenus
       .filter((menu) => Number(menu.del ?? 0) === 0)
@@ -101,23 +169,33 @@ const roles = useMemo(() => {
         children: secondaryMenus
           .filter(
             (child) =>
+              Number(child.del ?? 0) === 0 &&
               Number(child.idmenu) === Number(primary.id)
           )
           .sort(
-            (a, b) =>
-              Number(a.ord ?? 0) - Number(b.ord ?? 0)
+            (a, b) => Number(a.ord ?? 0) - Number(b.ord ?? 0)
           ),
       }));
   }, [primaryMenus, secondaryMenus]);
 
-  // Automatically select first role
+  // Automatically select the first role.
+  // Also handle a role that has been deleted or deactivated.
   useEffect(() => {
-    if (selectedRole === null && roles.length > 0) {
+    if (roles.length === 0) {
+      setSelectedRole(null);
+      return;
+    }
+
+    const roleStillExists = roles.some(
+      (role) => Number(role.id) === selectedRole
+    );
+
+    if (!roleStillExists) {
       setSelectedRole(Number(roles[0].id));
     }
   }, [roles, selectedRole]);
 
-  // Load saved permissions whenever role changes
+  // Load saved permissions whenever the selected role changes.
   useEffect(() => {
     if (selectedRole === null) {
       setSelected({});
@@ -141,22 +219,22 @@ const roles = useMemo(() => {
     setSelected(next);
   }, [selectedRole, permissions]);
 
-  // Check whether parent menu is selected
-  function isGroupChecked(group: PermissionGroup) {
-    const primaryId = Number(group.primary.id);
+  // Check whether a primary menu is selected.
+function isGroupChecked(group: PermissionGroup) {
+  const primaryId = Number(group.primary.id);
 
-    return (
-      Boolean(selected[`${primaryId}:0`]) ||
-      (
-        group.children.length > 0 &&
-        group.children.every((child) =>
-          Boolean(selected[`${primaryId}:${child.id}`])
-        )
-      )
-    );
+  // For a primary menu without children
+  if (group.children.length === 0) {
+    return Boolean(selected[`${primaryId}:0`]);
   }
 
-  // Parent checkbox: select/deselect all children
+  // Group is checked when all its children are checked
+  return group.children.every((child) =>
+    Boolean(selected[`${primaryId}:${child.id}`])
+  );
+}
+
+  // Select or deselect a primary menu and all its children.
   function toggleGroup(group: PermissionGroup) {
     const primaryId = Number(group.primary.id);
     const shouldSelect = !isGroupChecked(group);
@@ -174,31 +252,32 @@ const roles = useMemo(() => {
     });
   }
 
-  // Individual child checkbox
-  function toggleChild(primaryId: number, childId: number) {
-    setSelected((current) => {
-      const next = { ...current };
-      const key = `${primaryId}:${childId}`;
+  // Toggle an individual secondary menu.
+ function toggleChild(primaryId: number, childId: number) {
+  setSelected((current) => {
+    const next = { ...current };
+    const key = `${primaryId}:${childId}`;
 
-      next[key] = !current[key];
+    next[key] = !current[key];
 
-      const group = groups.find(
-        (item) => Number(item.primary.id) === primaryId
+    const group = groups.find(
+      (item) => Number(item.primary.id) === primaryId
+    );
+
+    if (group) {
+      // Parent permission is required when at least one child is selected.
+      const hasSelectedChild = group.children.some((child) =>
+        Boolean(next[`${primaryId}:${child.id}`])
       );
 
-      if (group) {
-        next[`${primaryId}:0`] =
-          group.children.length > 0 &&
-          group.children.every((child) =>
-            Boolean(next[`${primaryId}:${child.id}`])
-          );
-      }
+      next[`${primaryId}:0`] = hasSelectedChild;
+    }
 
-      return next;
-    });
-  }
+    return next;
+  });
+}
 
-  // Select / deselect all permissions
+  // Select or deselect all menu permissions.
   function selectAll() {
     const allChecked =
       groups.length > 0 &&
@@ -219,7 +298,7 @@ const roles = useMemo(() => {
     setSelected(next);
   }
 
-  // Save permissions for selected role
+  // Save permissions for the selected role.
   const savePermissions = useMutation({
     mutationFn: async () => {
       if (selectedRole === null) {
@@ -234,28 +313,30 @@ const roles = useMemo(() => {
         .filter(([, checked]) => checked)
         .map(([key]) => {
           const [primaryId, secondaryId] = key.split(":");
+          const secondaryMenuId = Number(secondaryId);
 
           return {
             utype: selectedRole,
             idpmenu: Number(primaryId),
-            idmenu: Number(secondaryId),
-            uf: DEFAULT_LEVEL,
+            idmenu: secondaryMenuId,
+
+            // Database level:
+            // 1 = Primary menu
+            // 2 = Secondary menu
+            uf: secondaryMenuId === 0 ? 1 : 2,
           };
         });
 
-      // Delete existing permissions for this role
-      await Promise.all(
-        existing.map((item) =>
-          deleteMenuPermission(item.id)
-        )
-      );
+      // Delete existing permissions for this role.
+      // Sequential requests avoid sending all deletes simultaneously.
+      for (const item of existing) {
+        await deleteMenuPermission(item.id);
+      }
 
-      // Create updated permissions
-      await Promise.all(
-        newRecords.map((record) =>
-          createMenuPermission(record)
-        )
-      );
+      // Create the newly selected permissions.
+      for (const record of newRecords) {
+        await createMenuPermission(record);
+      }
     },
 
     onSuccess: async () => {
@@ -285,23 +366,32 @@ const roles = useMemo(() => {
   });
 
   const isLoading =
+    tagTypesQuery.isLoading ||
     tagsQuery.isLoading ||
     primaryQuery.isLoading ||
     secondaryQuery.isLoading ||
     permissionsQuery.isLoading;
 
   const isError =
+    tagTypesQuery.isError ||
     tagsQuery.isError ||
     primaryQuery.isError ||
     secondaryQuery.isError ||
     permissionsQuery.isError;
 
+  const errorMessage =
+    tagTypesQuery.error?.message ||
+    tagsQuery.error?.message ||
+    primaryQuery.error?.message ||
+    secondaryQuery.error?.message ||
+    permissionsQuery.error?.message ||
+    "Unable to load permission data.";
+
   const totalSelected = Object.values(selected).filter(Boolean).length;
 
   return (
     <div className="w-full min-w-0 bg-white">
-
-      {/* BLUE PAGE HEADING */}
+      {/* PAGE HEADING */}
       <div className="flex h-[35px] items-center bg-gradient-to-r from-[#1479bd] to-[#08c9e9] px-3">
         <h1 className="text-[13px] font-semibold text-white">
           Menu Permission
@@ -316,21 +406,15 @@ const roles = useMemo(() => {
 
       {isError && (
         <div className="m-3 border border-red-200 bg-red-50 p-3 text-sm text-red-600">
-          {tagsQuery.error?.message ||
-            primaryQuery.error?.message ||
-            secondaryQuery.error?.message ||
-            permissionsQuery.error?.message ||
-            "Unable to load permission data."}
+          {errorMessage}
         </div>
       )}
 
       {!isLoading && !isError && (
         <div className="grid w-full min-w-0 grid-cols-1 gap-3 p-[10px] md:grid-cols-[230px_minmax(0,1fr)]">
-
           {/* LEFT SIDE POSITION TAGS */}
           <aside className="min-w-0">
             <div className="flex flex-col gap-[2px]">
-
               {roles.map((role) => {
                 const active =
                   selectedRole === Number(role.id);
@@ -355,16 +439,14 @@ const roles = useMemo(() => {
 
               {roles.length === 0 && (
                 <p className="p-3 text-xs text-gray-500">
-                  No position tags found.
+                  No active position tags found under the User Type tag category.
                 </p>
               )}
-
             </div>
           </aside>
 
           {/* RIGHT SIDE MENU PERMISSIONS */}
           <main className="min-w-0">
-
             {selectedRole === null ? (
               <div className="border border-gray-200 p-5 text-sm text-gray-500">
                 Please select a position tag.
@@ -375,10 +457,8 @@ const roles = useMemo(() => {
               </div>
             ) : (
               <>
-
                 {/* MENU GROUPS */}
                 <div className="flex flex-col gap-[13px]">
-
                   {groups.map((group) => {
                     const primaryId = Number(group.primary.id);
                     const checked = isGroupChecked(group);
@@ -388,7 +468,6 @@ const roles = useMemo(() => {
                         key={primaryId}
                         className="min-w-0 border border-[#c9c9c9] px-[9px] pb-[17px] pt-[5px]"
                       >
-
                         {/* PRIMARY MENU */}
                         <legend className="px-[5px]">
                           <label className="inline-flex cursor-pointer items-center gap-[5px]">
@@ -399,9 +478,7 @@ const roles = useMemo(() => {
                             <input
                               type="checkbox"
                               checked={checked}
-                              onChange={() =>
-                                toggleGroup(group)
-                              }
+                              onChange={() => toggleGroup(group)}
                               className="h-[15px] w-[15px] cursor-pointer accent-[#1677e8]"
                             />
                           </label>
@@ -410,10 +487,8 @@ const roles = useMemo(() => {
                         {/* SECONDARY MENUS */}
                         {group.children.length > 0 && (
                           <div className="grid grid-cols-1 gap-x-[15px] gap-y-[13px] px-[1px] pt-[5px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-
                             {group.children.map((child) => {
-                              const key =
-                                `${primaryId}:${child.id}`;
+                              const key = `${primaryId}:${child.id}`;
 
                               return (
                                 <label
@@ -432,35 +507,29 @@ const roles = useMemo(() => {
                                     className="h-[15px] w-[15px] shrink-0 cursor-pointer accent-[#1677e8]"
                                   />
 
-                                  <span>
-                                    {String(child.name)}
-                                  </span>
+                                  <span>{String(child.name)}</span>
                                 </label>
                               );
                             })}
-
                           </div>
                         )}
-
                       </fieldset>
                     );
                   })}
-
                 </div>
 
                 {/* BOTTOM ACTIONS */}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 py-3">
-
                   <span className="text-xs text-gray-500">
                     Selected permissions: {totalSelected}
                   </span>
 
                   <div className="flex gap-2">
-
                     <button
                       type="button"
                       onClick={selectAll}
-                      className="border border-blue-500 px-4 py-2 text-xs font-medium text-blue-600 hover:bg-blue-50"
+                      disabled={savePermissions.isPending}
+                      className="border border-blue-500 px-4 py-2 text-xs font-medium text-blue-600 hover:bg-blue-50 disabled:opacity-50"
                     >
                       Select / Deselect All
                     </button>
@@ -475,13 +544,10 @@ const roles = useMemo(() => {
                         ? "Saving..."
                         : "Save Permissions"}
                     </button>
-
                   </div>
                 </div>
-
               </>
             )}
-
           </main>
         </div>
       )}

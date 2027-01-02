@@ -24,6 +24,7 @@ function whereFor(variant, userId, search = '') {
   return { sql: conditions.length ? ' WHERE ' + conditions.join(' AND ') : '', params };
 }
 
+
 export async function list({ variant, userId, search = '', limit = 25, offset = 0 }) {
   const where = whereFor(variant, userId, search.trim());
   const [count, rows] = await Promise.all([
